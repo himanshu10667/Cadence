@@ -2581,3 +2581,91 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* MeetFlow official brand mark */
+.mf-brand-icon {
+  width: 58px;
+  height: 37px;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+.mf-brand-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Footer logo sizing */
+.mf-footer .mf-brand-icon {
+  width: 49px;
+  height: 31px;
+}
+
+/* Authentication and dashboard branding */
+.mf-auth-navbar .mf-brand-icon,
+.mf-dashboard .mf-brand-icon {
+  width: 58px;
+  height: 37px;
+}
+
+/* Responsive branding */
+@media (max-width: 520px) {
+  .mf-brand-icon,
+  .mf-auth-navbar .mf-brand-icon,
+  .mf-dashboard .mf-brand-icon {
+    width: 50px;
+    height: 32px;
+  }
+
+  .mf-footer .mf-brand-icon {
+    width: 44px;
+    height: 28px;
+  }
+}
+
+/* Ensure the official logo has identical styling everywhere */
+.mf-auth-navbar .mf-brand-icon,
+.mf-dashboard .mf-brand-icon {
+  display: block;
+  width: 58px;
+  height: 37px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  padding: 0;
+}
+
+.mf-auth-navbar .mf-brand-icon img,
+.mf-dashboard .mf-brand-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 520px) {
+  .mf-auth-navbar .mf-brand-icon,
+  .mf-dashboard .mf-brand-icon {
+    width: 50px;
+    height: 32px;
+  }
+}
+
+/* Hide the page scrollbar without disabling scrolling */
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Legacy Edge */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Chromium-based browsers */
+}

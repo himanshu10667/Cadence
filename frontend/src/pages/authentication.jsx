@@ -79,7 +79,7 @@ export default function AuthenticationPage() {
       <header className="mf-auth-navbar">
         <Link to="/" className="mf-brand" aria-label="MeetFlow home">
           <span className="mf-brand-icon">
-            <Video size={21} strokeWidth={2.3} />
+            <img src="/brand/meetflow-logo-master.png" alt="" />
           </span>
           <span>
             meet<span>flow</span>

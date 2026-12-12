@@ -138,7 +138,7 @@ export function HomeComponent() {
       <header className="mf-dashboard-nav">
         <a href="/" className="mf-brand" aria-label="MeetFlow home">
           <span className="mf-brand-icon">
-            <Video size={21} strokeWidth={2.3} />
+            <img src="/brand/meetflow-logo-master.png" alt="" />
           </span>
           <span>meet<span>flow</span></span>
         </a>

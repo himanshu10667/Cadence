@@ -47,7 +47,7 @@ export default function LandingPage() {
       <header className="mf-navbar">
         <Link to="/" className="mf-brand" aria-label="MeetFlow home">
           <span className="mf-brand-icon">
-            <Video size={21} strokeWidth={2.3} />
+            <img src="/brand/meetflow-logo-master.png" alt="" />
           </span>
           <span>meet<span>flow</span></span>
         </Link>
@@ -60,10 +60,10 @@ export default function LandingPage() {
           >
             Join as guest
           </button>
-          <Link to="/auth?mode=login" className="mf-nav-login">
+          <Link to="/auth?mode=login" className="mf-nav-login" target="_blank" rel="noopener noreferrer">
             Sign in
           </Link>
-          <Link to="/auth?mode=register" className="mf-nav-cta">
+          <Link to="/auth?mode=register" className="mf-nav-cta" target="_blank" rel="noopener noreferrer">
             Get started <ArrowRight size={16} />
           </Link>
         </nav>
@@ -89,7 +89,7 @@ export default function LandingPage() {
           </p>
 
           <div className="mf-hero-actions">
-            <Link to="/auth?mode=register" className="mf-primary-button">
+            <Link to="/auth?mode=register" className="mf-primary-button" target="_blank" rel="noopener noreferrer">
               Start a meeting <ArrowRight size={18} />
             </Link>
 
@@ -186,7 +186,7 @@ export default function LandingPage() {
       <footer className="mf-footer">
         <Link to="/" className="mf-brand">
           <span className="mf-brand-icon">
-            <Video size={18} />
+            <img src="/brand/meetflow-logo-master.png" alt="" />
           </span>
           <span>meet<span>flow</span></span>
         </Link>

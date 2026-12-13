@@ -3,6 +3,14 @@ import { TextField, Button, IconButton, Badge } from "@mui/material";
 import io from "socket.io-client";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/videoComponent.module.css";
+import { ArrowRight, Video as LucideVideo } from "lucide-react";
+import CadenceNetwork from "../components/CadenceNetwork.jsx";
+import CadenceBrand from "../components/CadenceBrand.jsx";
+import HoverWords from "../components/HoverWords.jsx";
+import "../styles/cadenceTheme.css";
+import "../styles/landing.css";
+import "../styles/cadenceApp.css";
+
 import VideocamOffTwoToneIcon from '@mui/icons-material/VideocamOffTwoTone';
 import VideocamTwoToneIcon from '@mui/icons-material/VideocamTwoTone';
 import CallEndTwoToneIcon from '@mui/icons-material/CallEndTwoTone';
@@ -539,88 +547,83 @@ useEffect(() => {
     return (
         <div>
             {askForUsername === true ?
-                <div className="lobbyPageContainer">
-                    <div className="lobbyCard">
-                        <div className="lobbyHeader">
-                            <div className="lobbyIconCircle">
-                                <PersonIcon sx={{ fontSize: '2.2rem', color: '#8290ff' }} />
+                <main className="cad-shell">
+                    <CadenceNetwork opacity={0.9} />
+
+                    <header className="cad-shell-header">
+                        <CadenceBrand to="/home" label="Cadence dashboard" />
+                        <a href="/home" className="cad-back-link">
+                            Dashboard
+                            <ArrowRight size={15} />
+                        </a>
+                    </header>
+
+                    <section className="cad-lobby-layout">
+                        <div className="cad-lobby-stage">
+                            <div className="cad-lobby-stage-bar">
+                                <div className="cad-window-dots">
+                                    <i />
+                                    <i />
+                                    <i />
+                                </div>
+                                <span>Camera preview</span>
+                                <span className="cad-live-pill">
+                                    <i /> READY
+                                </span>
                             </div>
-                            <h2 className="lobbyTitle">Join Meeting</h2>
-                            <p className="lobbySubtext">Enter your display name to continue</p>
+                            <div className="cad-lobby-video-wrap">
+                                <video ref={localVideoRef} autoPlay muted playsInline></video>
+                            </div>
                         </div>
 
-                        <form
-                            className="lobbyForm"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                if (username.trim()) connect();
-                            }}
-                        >
-                            <TextField
-                                id="lobby-username"
-                                placeholder="Your display name"
-                                value={username}
-                                onChange={e => setUsername(e.target.value)}
-                                variant="outlined"
-                                fullWidth
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        backgroundColor: 'rgba(255,255,255,0.05)',
-                                        borderRadius: '14px',
-                                        color: '#fff',
-                                        fontSize: '1rem',
-                                        '& fieldset': {
-                                            borderColor: 'rgba(255,255,255,0.12)',
-                                            transition: 'border-color 0.3s ease',
-                                        },
-                                        '&:hover fieldset': {
-                                            borderColor: 'rgba(100,121,245,0.4)',
-                                        },
-                                        '&.Mui-focused fieldset': {
-                                            borderColor: '#8290ff',
-                                            boxShadow: '0 0 0 3px rgba(100,121,245,0.1)',
-                                        },
-                                    },
-                                    '& .MuiInputBase-input': {
-                                        padding: '14px 18px',
-                                        '&::placeholder': {
-                                            color: 'rgba(255,255,255,0.35)',
-                                            opacity: 1,
-                                        },
-                                    },
-                                }}
-                            />
-                            <Button
-                                type="submit"
-                                variant="contained"
-                                fullWidth
-                                sx={{
-                                    background: 'linear-gradient(135deg, #6479f5 0%, #9875f5 100%)',
-                                    color: '#fff',
-                                    fontWeight: 600,
-                                    fontSize: '1.05rem',
-                                    padding: '14px',
-                                    borderRadius: '14px',
-                                    textTransform: 'none',
-                                    boxShadow: '0 8px 25px rgba(100,121,245,0.3)',
-                                    transition: 'all 0.3s ease',
-                                    '&:hover': {
-                                        background: 'linear-gradient(135deg, #566ce8 0%, #8060df 100%)',
-                                        transform: 'translateY(-2px)',
-                                        boxShadow: '0 12px 35px rgba(100,121,245,0.4)',
-                                    },
+                        <div className="cad-lobby-panel">
+                            <div className="cad-eyebrow">
+                                <span className="cad-pulse-dot" />
+                                Ready to join
+                            </div>
+                            <h1>
+                                <HoverWords text="Step into your" />{" "}
+                                <HoverWords text="room." accent />
+                            </h1>
+                            <p>
+                                Check your camera preview and enter your display name to join the conversation.
+                            </p>
+
+                            <form
+                                className="cad-form"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    if (username.trim()) connect();
                                 }}
                             >
-                                Connect
-                            </Button>
-                        </form>
+                                <div className="cad-field">
+                                    <label htmlFor="lobby-username">Display name</label>
+                                    <input
+                                        id="lobby-username"
+                                        type="text"
+                                        placeholder="Enter your name"
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value)}
+                                        required
+                                    />
+                                </div>
 
-                        <div className="lobbyVideoPreview">
-                            <video ref={localVideoRef} autoPlay muted></video>
+                                <button type="submit" className="cad-submit-btn">
+                                    <LucideVideo size={17} />
+                                    Join room
+                                    <ArrowRight size={17} />
+                                </button>
+                            </form>
                         </div>
-                    </div>
-                </div> :
+                    </section>
+
+                    <footer className="cad-shell-footer">
+                        <span>© {new Date().getFullYear()} Cadence</span>
+                        <span>Meet better. Work closer.</span>
+                    </footer>
+                </main> :
                 <div className={`${styles.meetVideoContainer} ${showModal ? styles.chatOpen : ""}`}>
+                    <CadenceNetwork opacity={0.22} />
 
                     {showModal ? <div className={styles.chatRoom}>
                         <div className={styles.chatContainer}>
@@ -644,7 +647,7 @@ useEffect(() => {
                                     onClick={() => { setModal(false); }}
                                     sx={{
                                         color: 'rgba(255,255,255,0.5)',
-                                        '&:hover': { color: '#aab3ff', background: 'rgba(100,121,245,0.12)' },
+                                        '&:hover': { color: '#fbbf24', background: 'rgba(245,158,11,0.12)' },
                                     }}
                                     size="small"
                                 >
@@ -665,7 +668,7 @@ useEffect(() => {
                                             <p style={{
                                                 fontWeight: 600,
                                                 fontSize: '0.85rem',
-                                                color: '#8290ff',
+                                                color: '#fbbf24',
                                                 margin: '0 0 4px 0',
                                             }}>{item.sender}</p>
                                             <p style={{
@@ -706,8 +709,8 @@ useEffect(() => {
                                             color: '#fff',
                                             fontSize: '0.9rem',
                                             '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
-                                            '&:hover fieldset': { borderColor: 'rgba(100,121,245,0.3)' },
-                                            '&.Mui-focused fieldset': { borderColor: '#8290ff' },
+                                            '&:hover fieldset': { borderColor: 'rgba(245,158,11,0.3)' },
+                                            '&.Mui-focused fieldset': { borderColor: '#fbbf24' },
                                         },
                                         '& .MuiInputBase-input::placeholder': {
                                             color: 'rgba(255,255,255,0.3)',
@@ -718,14 +721,14 @@ useEffect(() => {
                                 <IconButton
                                     onClick={sendMessage}
                                     sx={{
-                                        background: 'linear-gradient(135deg, #6479f5, #9875f5)',
+                                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                                         color: '#fff',
                                         borderRadius: '12px',
                                         width: '42px',
                                         height: '42px',
                                         flexShrink: 0,
                                         '&:hover': {
-                                            background: 'linear-gradient(135deg, #566ce8, #8060df)',
+                                            background: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
                                         },
                                     }}
                                 >
@@ -790,13 +793,13 @@ useEffect(() => {
                             <IconButton
                                 onClick={handleScreen}
                                 sx={{
-                                    color: screen ? '#8290ff' : '#fff',
-                                    background: screen ? 'rgba(100,121,245,0.15)' : 'rgba(255,255,255,0.08)',
+                                    color: screen ? '#fbbf24' : '#fff',
+                                    background: screen ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.08)',
                                     borderRadius: '14px',
                                     width: '52px',
                                     height: '52px',
                                     transition: 'all 0.2s ease',
-                                    '&:hover': { background: screen ? 'rgba(100,121,245,0.25)' : 'rgba(255,255,255,0.14)' },
+                                    '&:hover': { background: screen ? 'rgba(245,158,11,0.25)' : 'rgba(255,255,255,0.14)' },
                                 }}
                             >
                                 {screen ? <ScreenShare /> : <ScreenShareOff />}
@@ -808,27 +811,27 @@ useEffect(() => {
                             max={99}
                             sx={{
                                 '& .MuiBadge-badge': {
-                                    background: 'linear-gradient(135deg, #6479f5, #9875f5)',
+                                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                                     color: '#fff',
                                     fontWeight: 700,
                                     fontSize: '0.7rem',
                                     minWidth: '20px',
                                     height: '20px',
                                     borderRadius: '10px',
-                                    boxShadow: '0 2px 8px rgba(100,121,245,0.4)',
+                                    boxShadow: '0 2px 8px rgba(245,158,11,0.4)',
                                 },
                             }}
                         >
                             <IconButton
                                 onClick={() => { setModal(!showModal); }}
                                 sx={{
-                                    color: showModal ? '#8290ff' : '#fff',
-                                    background: showModal ? 'rgba(100,121,245,0.15)' : 'rgba(255,255,255,0.08)',
+                                    color: showModal ? '#fbbf24' : '#fff',
+                                    background: showModal ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.08)',
                                     borderRadius: '14px',
                                     width: '52px',
                                     height: '52px',
                                     transition: 'all 0.2s ease',
-                                    '&:hover': { background: showModal ? 'rgba(100,121,245,0.25)' : 'rgba(255,255,255,0.14)' },
+                                    '&:hover': { background: showModal ? 'rgba(245,158,11,0.25)' : 'rgba(255,255,255,0.14)' },
                                 }}
                             >
                                 <ChatIcon />

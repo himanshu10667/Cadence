@@ -1,0 +1,764 @@
+.cad-landing {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--cad-bg);
+  color: var(--cad-text);
+  font-family: var(--cad-font-sans);
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.cad-network-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Deeper vignette so foreground text stays crisp and easy to read */
+.cad-landing::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 20%,
+    rgba(11, 13, 14, 0.35) 0%,
+    rgba(11, 13, 14, 0.82) 78%
+  );
+}
+
+.cad-navbar,
+.cad-hero,
+.cad-section,
+.cad-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Navigation */
+.cad-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem clamp(1.25rem, 5vw, 4rem);
+  background: rgba(11, 13, 14, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--cad-border);
+}
+
+.cad-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--cad-text);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.cad-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--cad-surface-elevated);
+  border: 1px solid var(--cad-border-strong);
+  color: var(--cad-accent);
+}
+
+.cad-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.cad-nav-links a,
+.cad-nav-guest {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--cad-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s var(--cad-ease);
+}
+
+.cad-nav-links a:hover,
+.cad-nav-guest:hover {
+  color: var(--cad-text);
+}
+
+.cad-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem !important;
+  border-radius: var(--cad-radius-sm);
+  background: var(--cad-accent) !important;
+  color: #0b0d0e !important;
+  font-weight: 600 !important;
+  transition: background 0.2s var(--cad-ease), transform 0.2s var(--cad-ease);
+}
+
+.cad-nav-cta:hover {
+  background: var(--cad-accent-hover) !important;
+  transform: translateY(-1px);
+}
+
+/* Hero Section - Higher placement + 2-column balanced layout */
+.cad-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2.75rem clamp(1.25rem, 5vw, 4rem) 4.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.cad-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.cad-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(24, 28, 32, 0.9);
+  border: 1px solid var(--cad-border-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cad-text);
+  margin-bottom: 1.35rem;
+}
+
+.cad-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cad-accent);
+  box-shadow: 0 0 10px var(--cad-accent-glow);
+}
+
+.cad-hero h1 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.5rem, 4.8vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--cad-text);
+}
+
+.cad-accent-word {
+  color: var(--cad-accent);
+}
+
+.cad-hero-tagline {
+  margin: -0.35rem 0 1.15rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cad-accent);
+}
+
+.cad-hero-sub {
+  margin: 0 0 2rem;
+  font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--cad-text-muted);
+  max-width: 48ch;
+}
+
+.cad-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 1.75rem;
+}
+
+.cad-btn-primary,
+.cad-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.45rem;
+  border-radius: var(--cad-radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s var(--cad-ease);
+}
+
+.cad-btn-primary {
+  background: var(--cad-accent);
+  color: #0b0d0e;
+  border: 1px solid var(--cad-accent);
+}
+
+.cad-btn-primary:hover {
+  background: var(--cad-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px var(--cad-accent-dim);
+}
+
+.cad-btn-secondary {
+  background: rgba(24, 28, 32, 0.88);
+  color: var(--cad-text);
+  border: 1px solid var(--cad-border-strong);
+  backdrop-filter: blur(8px);
+}
+
+.cad-btn-secondary:hover {
+  border-color: var(--cad-accent);
+  color: var(--cad-accent);
+}
+
+.cad-hero-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cad-text-subtle);
+}
+
+.cad-hero-note svg {
+  color: var(--cad-accent);
+}
+
+/* Right-Side Hero Visual Card */
+.cad-hero-visual {
+  position: relative;
+}
+
+.cad-preview-card {
+  background: rgba(18, 21, 24, 0.92);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.cad-preview-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  background: rgba(24, 28, 32, 0.95);
+  border-bottom: 1px solid var(--cad-border);
+  font-size: 0.82rem;
+  color: var(--cad-text-muted);
+}
+
+.cad-window-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.cad-window-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: block;
+}
+
+.cad-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.cad-live-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+.cad-preview-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  filter: contrast(1.04) brightness(0.95);
+}
+
+.cad-preview-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  background: rgba(18, 21, 24, 0.96);
+  border-top: 1px solid var(--cad-border);
+}
+
+.cad-preview-caption strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--cad-text);
+  margin-bottom: 0.15rem;
+}
+
+.cad-preview-caption span {
+  font-size: 0.85rem;
+  color: var(--cad-text-subtle);
+}
+
+.cad-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--cad-accent-dim);
+  color: var(--cad-accent);
+  flex-shrink: 0;
+}
+
+/* Shared Section Layout & Scroll Reveal */
+.cad-section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 5rem clamp(1.25rem, 5vw, 4rem);
+}
+
+.cad-reveal {
+  opacity: 0;
+  transform: translateY(80px);
+  clip-path: inset(0 0 100% 0);
+  transition:
+    opacity 0.9s var(--cad-ease),
+    transform 0.9s var(--cad-ease),
+    clip-path 0.95s var(--cad-ease);
+}
+
+.cad-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0 0);
+}
+
+.cad-section-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cad-accent);
+  margin-bottom: 0.65rem;
+}
+
+.cad-section-header h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--cad-text);
+}
+
+.cad-section-header .cad-accent-word {
+  color: var(--cad-accent);
+}
+
+.cad-section-header p {
+  margin: 0 0 2.75rem;
+  color: var(--cad-text-muted);
+  max-width: 54ch;
+  line-height: 1.65;
+  font-size: 1.02rem;
+}
+
+/* Feature Grid */
+.cad-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 1.25rem;
+}
+
+.cad-card {
+  background: rgba(18, 21, 24, 0.9);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-md);
+  padding: 1.65rem;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.25s var(--cad-ease), transform 0.25s var(--cad-ease);
+}
+
+.cad-card:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  transform: translateY(-2px);
+}
+
+.cad-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--cad-radius-sm);
+  background: var(--cad-accent-dim);
+  color: var(--cad-accent);
+  margin-bottom: 1.1rem;
+}
+
+.cad-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  color: var(--cad-text);
+  letter-spacing: -0.01em;
+}
+
+.cad-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--cad-text-muted);
+}
+
+/* Simple 3-Step Getting Started Grid */
+.cad-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.cad-flow-step {
+  background: rgba(18, 21, 24, 0.88);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-md);
+  padding: 1.65rem;
+  backdrop-filter: blur(8px);
+}
+
+.cad-flow-index {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--cad-accent);
+  margin-bottom: 0.7rem;
+}
+
+.cad-flow-step h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.08rem;
+  color: var(--cad-text);
+}
+
+.cad-flow-step p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--cad-text-muted);
+}
+
+/* Atmospheric Animated Footer */
+.cad-footer {
+  margin-top: 3rem;
+  border-top: 1px solid var(--cad-border-strong);
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 13, 14, 0.6) 0%,
+    rgba(18, 21, 24, 0.92) 55%,
+    rgba(11, 13, 14, 0.98) 100%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.cad-footer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -140px;
+  transform: translateX(-50%);
+  width: 680px;
+  height: 280px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(245, 158, 11, 0.16) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.cad-footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 4.5rem clamp(1.25rem, 5vw, 4rem) 2.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.cad-footer-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--cad-border);
+}
+
+.cad-footer-cta h2 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--cad-text);
+}
+
+.cad-footer-cta p {
+  margin: 0;
+  color: var(--cad-text-muted);
+  font-size: 1rem;
+}
+
+.cad-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 2rem;
+  font-size: 0.88rem;
+  color: var(--cad-text-subtle);
+}
+
+.cad-footer-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.cad-footer-links a,
+.cad-footer-links button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--cad-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cad-footer-links a:hover,
+.cad-footer-links button:hover {
+  color: var(--cad-accent);
+}
+
+@media (max-width: 900px) {
+  .cad-hero {
+    grid-template-columns: 1fr;
+    padding-top: 2.25rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .cad-nav-links a[href^="#"] {
+    display: none;
+  }
+  .cad-nav-links {
+    gap: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* Dynamic Staggered Text & Card Entrances */
+.cad-hero-content .cad-eyebrow {
+  animation: cadFadeUp 0.55s var(--cad-ease) 0.04s both;
+}
+.cad-hero-content h1 {
+  animation: cadFadeUp 0.6s var(--cad-ease) 0.12s both;
+}
+.cad-hero-content .cad-hero-tagline {
+  animation: cadFadeUp 0.6s var(--cad-ease) 0.18s both;
+}
+.cad-hero-content .cad-hero-sub {
+  animation: cadFadeUp 0.6s var(--cad-ease) 0.24s both;
+}
+.cad-hero-content .cad-hero-actions {
+  animation: cadFadeUp 0.6s var(--cad-ease) 0.32s both;
+}
+.cad-hero-content .cad-hero-note {
+  animation: cadFadeUp 0.6s var(--cad-ease) 0.4s both;
+}
+
+/* Interactive Hero Preview Card */
+.cad-preview-card {
+  animation: cadScaleIn 0.7s var(--cad-ease) 0.18s both;
+  transition: transform 0.35s var(--cad-ease), border-color 0.35s var(--cad-ease), box-shadow 0.35s var(--cad-ease);
+}
+
+.cad-preview-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), 0 0 28px rgba(245, 158, 11, 0.14);
+}
+
+.cad-preview-image {
+  transition: transform 0.55s var(--cad-ease), filter 0.35s var(--cad-ease);
+}
+
+.cad-preview-card:hover .cad-preview-image {
+  transform: scale(1.035);
+  filter: contrast(1.06) brightness(1);
+}
+
+/* Interactive Feature & Step Cards */
+.cad-card,
+.cad-flow-step {
+  transition: transform 0.3s var(--cad-ease), border-color 0.3s var(--cad-ease), box-shadow 0.3s var(--cad-ease);
+}
+
+.cad-card:hover,
+.cad-flow-step:hover {
+  transform: translateY(-5px);
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(245, 158, 11, 0.1);
+}
+
+.cad-card:hover .cad-card-icon {
+  transform: scale(1.08);
+  background: rgba(245, 158, 11, 0.24);
+}
+
+.cad-card-icon {
+  transition: transform 0.28s var(--cad-ease), background 0.28s var(--cad-ease);
+}
+
+
+/* Sliding Amber Underlines on Links & Headings */
+.cad-nav-links a:not(.cad-nav-cta),
+.cad-nav-guest,
+.cad-footer-links a,
+.cad-footer-links button {
+  position: relative;
+}
+
+.cad-nav-links a:not(.cad-nav-cta)::after,
+.cad-nav-guest::after,
+.cad-footer-links a::after,
+.cad-footer-links button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background: var(--cad-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s var(--cad-ease);
+}
+
+.cad-nav-links a:not(.cad-nav-cta):hover::after,
+.cad-nav-guest:hover::after,
+.cad-footer-links a:hover::after,
+.cad-footer-links button:hover::after {
+  transform: scaleX(1);
+}
+
+.cad-card h3,
+.cad-flow-step h3 {
+  position: relative;
+  display: inline-block;
+}
+
+.cad-card h3::after,
+.cad-flow-step h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1.5px;
+  background: var(--cad-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.32s var(--cad-ease);
+}
+
+.cad-card:hover h3::after,
+.cad-flow-step:hover h3::after {
+  transform: scaleX(1);
+}
+
+/* Staggered Bottom-Up Reveal for Cards Inside Scroll Sections */
+.cad-reveal .cad-card,
+.cad-reveal .cad-flow-step {
+  opacity: 0;
+  transform: translateY(32px);
+}
+
+.cad-reveal.is-visible .cad-card,
+.cad-reveal.is-visible .cad-flow-step {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cad-reveal.is-visible .cad-card:nth-child(1),
+.cad-reveal.is-visible .cad-flow-step:nth-child(1) { transition-delay: 0.06s; }
+.cad-reveal.is-visible .cad-card:nth-child(2),
+.cad-reveal.is-visible .cad-flow-step:nth-child(2) { transition-delay: 0.14s; }
+.cad-reveal.is-visible .cad-card:nth-child(3),
+.cad-reveal.is-visible .cad-flow-step:nth-child(3) { transition-delay: 0.22s; }
+.cad-reveal.is-visible .cad-card:nth-child(4) { transition-delay: 0.3s; }
+
+/* Scroll-Linked Horizon Rise */
+.cad-horizon {
+  will-change: transform, opacity;
+}
+
+/* Clean Accent Word Styling & Hover Underline */
+.cad-accent-word {
+  color: var(--cad-accent);
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(var(--cad-accent), var(--cad-accent));
+  background-size: 0% 2.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s var(--cad-ease), color 0.25s var(--cad-ease);
+}
+
+.cad-hero h1:hover .cad-accent-word,
+.cad-section-header h2:hover .cad-accent-word {
+  background-size: 100% 2.5px;
+  color: var(--cad-accent-hover);
+}

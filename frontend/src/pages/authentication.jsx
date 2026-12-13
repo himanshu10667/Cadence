@@ -11,7 +11,29 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { AuthContext } from "../contexts/AuthContext.jsx";
-import "../App.css";
+import CadenceNetwork from "../components/CadenceNetwork.jsx";
+import HoverWords from "../components/HoverWords.jsx";
+import "../styles/cadenceTheme.css";
+import "../styles/landing.css";
+import "../styles/cadenceApp.css";
+
+function CadenceMark() {
+  return (
+    <span className="cad-brand-mark" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="3.5" cy="8" r="2" fill="currentColor" />
+        <circle cx="12.5" cy="3.5" r="2" fill="currentColor" />
+        <circle cx="12.5" cy="12.5" r="2" fill="currentColor" />
+        <path
+          d="M5.2 7.1L10.8 4.4M5.2 8.9L10.8 11.6"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
 
 export default function AuthenticationPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -63,8 +85,8 @@ export default function AuthenticationPage() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        err.message ||
-        "Something went wrong. Please try again."
+          err.message ||
+          "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -72,86 +94,87 @@ export default function AuthenticationPage() {
   };
 
   return (
-    <main className="mf-auth-page">
-      <div className="mf-auth-glow mf-auth-glow-one" />
-      <div className="mf-auth-glow mf-auth-glow-two" />
+    <main className="cad-shell">
+      <CadenceNetwork />
 
-      <header className="mf-auth-navbar">
-        <Link to="/" className="mf-brand" aria-label="MeetFlow home">
-          <span className="mf-brand-icon">
-            <img src="/brand/meetflow-logo-master.png" alt="" />
-          </span>
-          <span>
-            meet<span>flow</span>
-          </span>
+      <header className="cad-shell-header">
+        <Link to="/" className="cad-brand" aria-label="Cadence home">
+          <CadenceMark />
+          <span>cadence</span>
         </Link>
 
-        <Link to="/" className="mf-auth-back">
+        <Link to="/" className="cad-back-link">
           Back to home
           <ArrowRight size={15} />
         </Link>
       </header>
 
-      <section className="mf-auth-layout">
-        <div className="mf-auth-intro">
-          <div className="mf-auth-eyebrow">
-            <span />
-            {isRegister ? "YOUR SPACE TO CONNECT" : "GOOD TO SEE YOU AGAIN"}
+      <section className="cad-auth-layout">
+        <div className="cad-auth-intro">
+          <div className="cad-eyebrow">
+            <span className="cad-pulse-dot" />
+            {isRegister ? "Your space to connect" : "Good to see you again"}
           </div>
 
           <h1>
             {isRegister ? (
               <>
-                Good things
+                <HoverWords text="Good things" />
                 <br />
-                happen when
+                <HoverWords text="happen when" />
                 <br />
-                we <span>connect.</span>
+                <HoverWords text="we" /> <HoverWords text="connect." accent />
               </>
             ) : (
               <>
-                Welcome
+                <HoverWords text="Welcome" />
                 <br />
-                back to your
+                <HoverWords text="back to your" />
                 <br />
-                <span>people.</span>
+                <HoverWords text="people." accent />
               </>
             )}
           </h1>
 
-          <p className="mf-auth-description">
+          <p className="cad-auth-desc">
             {isRegister
-              ? "Bring your people together. Share ideas, have meaningful conversations and make every meeting count."
-              : "Your conversations are just a sign-in away. Reconnect with your team, pick up where you left off and keep things moving."}
+              ? "Bring your people together. Share ideas, have meaningful conversations, and make every meeting count."
+              : "Your conversations are just a sign in away. Reconnect with your team, pick up where you left off, and keep things moving."}
           </p>
 
-          <div className="mf-auth-benefits">
-            <div className="mf-auth-benefit">
-              <span><Video size={18} /></span>
+          <div className="cad-auth-benefits">
+            <div className="cad-auth-benefit">
+              <span className="cad-auth-benefit-icon">
+                <Video size={18} />
+              </span>
               <div>
                 <strong>Face-to-face conversations</strong>
-                <p>Connect through real-time video calls.</p>
+                <p>Connect through smooth, real-time video calls.</p>
               </div>
             </div>
 
-            <div className="mf-auth-benefit">
-              <span><MonitorUp size={18} /></span>
+            <div className="cad-auth-benefit">
+              <span className="cad-auth-benefit-icon">
+                <MonitorUp size={18} />
+              </span>
               <div>
                 <strong>Share ideas effortlessly</strong>
-                <p>Present your screen and collaborate.</p>
+                <p>Present your screen and collaborate together.</p>
               </div>
             </div>
 
-            <div className="mf-auth-benefit">
-              <span><MessageCircle size={18} /></span>
+            <div className="cad-auth-benefit">
+              <span className="cad-auth-benefit-icon">
+                <MessageCircle size={18} />
+              </span>
               <div>
                 <strong>Stay in the conversation</strong>
-                <p>Keep the discussion going with chat.</p>
+                <p>Keep the discussion going with live room chat.</p>
               </div>
             </div>
           </div>
 
-          <div className="mf-auth-trust">
+          <div className="cad-hero-note">
             <ShieldCheck size={17} />
             {isRegister
               ? "Simple. Personal. Connected."
@@ -159,18 +182,18 @@ export default function AuthenticationPage() {
           </div>
         </div>
 
-        <div className="mf-auth-card">
-          <div className="mf-auth-card-heading">
-            <div className="mf-auth-card-icon">
+        <div className="cad-auth-card">
+          <div className="cad-auth-card-head">
+            <div className="cad-auth-card-icon">
               <Users size={21} />
             </div>
 
-            <span className="mf-auth-card-label">
-              {isRegister ? "JOIN MEETFLOW" : "WELCOME BACK"}
+            <span className="cad-section-label" style={{ marginBottom: 0 }}>
+              {isRegister ? "Join Cadence" : "Welcome back"}
             </span>
 
             <h2>
-              {isRegister ? "Create your account" : "Sign in to MeetFlow"}
+              {isRegister ? "Create your account" : "Sign in to Cadence"}
             </h2>
 
             <p>
@@ -180,12 +203,12 @@ export default function AuthenticationPage() {
             </p>
           </div>
 
-          <form className="mf-auth-form" onSubmit={handleSubmit}>
+          <form className="cad-form" onSubmit={handleSubmit}>
             {isRegister && (
-              <div className="mf-auth-field">
-                <label htmlFor="mf-fullname">Full name</label>
+              <div className="cad-field">
+                <label htmlFor="cad-fullname">Full name</label>
                 <input
-                  id="mf-fullname"
+                  id="cad-fullname"
                   type="text"
                   placeholder="Enter your full name"
                   autoComplete="name"
@@ -196,10 +219,10 @@ export default function AuthenticationPage() {
               </div>
             )}
 
-            <div className="mf-auth-field">
-              <label htmlFor="mf-username">Username</label>
+            <div className="cad-field">
+              <label htmlFor="cad-username">Username</label>
               <input
-                id="mf-username"
+                id="cad-username"
                 type="text"
                 placeholder="Enter your username"
                 autoComplete="username"
@@ -209,17 +232,15 @@ export default function AuthenticationPage() {
               />
             </div>
 
-            <div className="mf-auth-field">
-              <label htmlFor="mf-password">Password</label>
+            <div className="cad-field">
+              <label htmlFor="cad-password">Password</label>
 
-              <div className="mf-password-wrapper">
+              <div className="cad-password-wrap">
                 <input
-                  id="mf-password"
+                  id="cad-password"
                   type={showPassword ? "text" : "password"}
                   placeholder="At least 6 characters"
-                  autoComplete={
-                    isRegister ? "new-password" : "current-password"
-                  }
+                  autoComplete={isRegister ? "new-password" : "current-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -228,7 +249,7 @@ export default function AuthenticationPage() {
 
                 <button
                   type="button"
-                  className="mf-password-toggle"
+                  className="cad-password-toggle"
                   onClick={() => setShowPassword((value) => !value)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
@@ -238,14 +259,14 @@ export default function AuthenticationPage() {
             </div>
 
             {error && (
-              <div className="mf-auth-error" role="alert">
+              <div className="cad-error-banner" role="alert">
                 {error}
               </div>
             )}
 
             <button
               type="submit"
-              className="mf-auth-submit"
+              className="cad-submit-btn"
               disabled={loading}
             >
               {loading
@@ -253,12 +274,11 @@ export default function AuthenticationPage() {
                 : isRegister
                   ? "Create account"
                   : "Sign in"}
-
               {!loading && <ArrowRight size={17} />}
             </button>
           </form>
 
-          <div className="mf-auth-switch">
+          <div className="cad-auth-switch">
             {isRegister ? (
               <>
                 Already have an account?{" "}
@@ -268,7 +288,7 @@ export default function AuthenticationPage() {
               </>
             ) : (
               <>
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <button type="button" onClick={() => switchMode("register")}>
                   Create one
                 </button>
@@ -276,7 +296,7 @@ export default function AuthenticationPage() {
             )}
           </div>
 
-          <div className="mf-auth-card-footer">
+          <div className="cad-auth-card-foot">
             <ShieldCheck size={15} />
             {isRegister
               ? "Your conversations start here."
@@ -285,8 +305,8 @@ export default function AuthenticationPage() {
         </div>
       </section>
 
-      <footer className="mf-auth-footer">
-        <span>© {new Date().getFullYear()} MeetFlow</span>
+      <footer className="cad-shell-footer">
+        <span>© {new Date().getFullYear()} Cadence</span>
         <span>Meet better. Work closer.</span>
       </footer>
     </main>

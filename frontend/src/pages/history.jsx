@@ -1,132 +1,122 @@
-import React from "react";
-import { AuthContext } from "../contexts/AuthContext";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useContext, useState, useEffect } from "react";
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import HomeIcon from '@mui/icons-material/Home';
-import VideoCallIcon from '@mui/icons-material/VideoCall';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import HistoryIcon from '@mui/icons-material/History';
-import "../App.css";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Clock3,
+  Video,
+} from "lucide-react";
+import { AuthContext } from "../contexts/AuthContext";
+import CadenceBrand from "../components/CadenceBrand.jsx";
+import HoverWords from "../components/HoverWords.jsx";
+import CadenceNetwork from "../components/CadenceNetwork.jsx";
+import "../styles/cadenceTheme.css";
+import "../styles/landing.css";
+import "../styles/cadenceApp.css";
 
 export default function History() {
+  const { getHistoryOfuser } = useContext(AuthContext);
+  const [meetings, setMeetings] = useState([]);
+  const routeTo = useNavigate();
 
-    const { getHistoryOfuser } = useContext(AuthContext);
+  useEffect(() => {
+    const fetchHistory = async () => {
+      try {
+        const history = await getHistoryOfuser();
+        setMeetings(Array.isArray(history) ? history : []);
+      } catch {
+        setMeetings([]);
+      }
+    };
+    fetchHistory();
+  }, [getHistoryOfuser]);
 
-    const [meetings, setMettings] = useState([]);
+  const formatDate = (dateString) => {
+    if (!dateString) return "Date unavailable";
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return "Date unavailable";
+    const day = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
 
-    const routeTo = useNavigate();
+  return (
+    <main className="cad-shell">
+      <CadenceNetwork />
+      <header className="cad-shell-header">
+        <CadenceBrand to="/home" label="Cadence dashboard" />
 
-    useEffect(() => {
-        const fetchHistory = async () => {
-            try {
-                const history = await getHistoryOfuser();
-                setMettings(history);
-                console.log(history);
-            } catch {
-                // IMPLEMENT SNACK BAR
-            }
-        }
-        fetchHistory();
-    }, [])
+        <button
+          type="button"
+          className="cad-nav-btn"
+          onClick={() => routeTo("/home")}
+        >
+          <ArrowLeft size={16} />
+          Back to dashboard
+        </button>
+      </header>
 
-    let formatDate = (dateString) => {
-        const date = new Date(dateString);
-        const day = date.getDate().toString().padStart(2, "0");
-        const month = (date.getMonth() + 1).toString().padStart(2, "0");
-        const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
-    }
+      <div className="cad-dash-content">
+        <section className="cad-dash-welcome">
+          <div>
+            <div className="cad-eyebrow">
+              <span className="cad-pulse-dot" />
+              Your activity
+            </div>
+            <h1>
+              <HoverWords text="Meeting" /> <HoverWords text="history." accent />
+            </h1>
+            <p>Review your past rooms or jump back into any conversation.</p>
+          </div>
+        </section>
 
-    return (
-        <div className="historyPageContainer">
-
-            {/* Navigation Bar */}
-            <nav className="historyNavBar">
-                <div className="historyNavBrand">
-                    <HistoryIcon sx={{ fontSize: '1.8rem', color: '#FF9839' }} />
-                    <h2>Meeting History</h2>
+        {meetings.length > 0 ? (
+          <div className="cad-meeting-list">
+            {meetings.map((e, i) => (
+              <article
+                className="cad-meeting-row"
+                key={e._id || `${e.meetingCode}-${i}`}
+              >
+                <div className="cad-card-icon" style={{ marginBottom: 0 }}>
+                  <Video size={18} />
                 </div>
 
-                <Button
-                    onClick={() => routeTo("/home")}
-                    variant="contained"
-                    startIcon={<HomeIcon />}
-                    sx={{
-                        background: 'linear-gradient(135deg, #00b4d8 0%, #0077b6 100%)',
-                        color: '#fff',
-                        borderRadius: '12px',
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        fontSize: '1rem',
-                        padding: '10px 24px',
-                        boxShadow: '0 4px 18px rgba(0, 180, 216, 0.3)',
-                        transition: 'all 0.3s ease',
-                        '&:hover': {
-                            background: 'linear-gradient(135deg, #0096c7 0%, #005f8a 100%)',
-                            transform: 'translateY(-2px)',
-                            boxShadow: '0 6px 24px rgba(0, 180, 216, 0.45)',
-                        },
-                    }}
-                >
-                    Back to Home
-                </Button>
-            </nav>
+                <div className="cad-meeting-info">
+                  <strong>{e.meetingCode}</strong>
+                  <span>
+                    <CalendarDays size={13} />
+                    {formatDate(e.date)}
+                  </span>
+                </div>
 
-            {/* Content */}
-            <div className="historyContent">
-                {meetings.length !== 0 ? (
-                    <div className="historyGrid">
-                        {meetings.map((e, i) => (
-                            <div className="historyCard" key={i}>
-                                <div className="historyCardIcon">
-                                    <VideoCallIcon sx={{ fontSize: '2rem', color: '#FF9839' }} />
-                                </div>
-                                <div className="historyCardInfo">
-                                    <Typography sx={{
-                                        color: '#fff',
-                                        fontWeight: 600,
-                                        fontSize: '1.1rem',
-                                        letterSpacing: '0.5px',
-                                        wordBreak: 'break-all',
-                                    }}>
-                                        {e.meetingCode}
-                                    </Typography>
-                                    <div className="historyCardDate">
-                                        <CalendarTodayIcon sx={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.4)' }} />
-                                        <Typography sx={{
-                                            color: 'rgba(255,255,255,0.5)',
-                                            fontSize: '0.85rem',
-                                        }}>
-                                            {formatDate(e.date)}
-                                        </Typography>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="historyEmpty">
-                        <HistoryIcon sx={{ fontSize: '4rem', color: 'rgba(255,255,255,0.15)' }} />
-                        <Typography sx={{
-                            color: 'rgba(255,255,255,0.4)',
-                            fontSize: '1.2rem',
-                            fontWeight: 500,
-                            mt: 2,
-                        }}>
-                            No meeting history yet
-                        </Typography>
-                        <Typography sx={{
-                            color: 'rgba(255,255,255,0.25)',
-                            fontSize: '0.9rem',
-                            mt: 0.5,
-                        }}>
-                            Your past meetings will appear here
-                        </Typography>
-                    </div>
-                )}
+                <button
+                  type="button"
+                  className="cad-rejoin-btn"
+                  onClick={() => routeTo(`/${encodeURIComponent(e.meetingCode)}`)}
+                >
+                  Rejoin
+                  <ArrowRight size={14} />
+                </button>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="cad-empty-box">
+            <div className="cad-card-icon" style={{ margin: "0 auto" }}>
+              <Clock3 size={22} />
             </div>
-        </div>
-    )
+            <h3>No meeting history yet</h3>
+            <p>Your past meetings will appear here once you join a room.</p>
+          </div>
+        )}
+      </div>
+
+      <footer className="cad-shell-footer">
+        <span>© {new Date().getFullYear()} Cadence</span>
+        <span>Meet better. Work closer.</span>
+      </footer>
+    </main>
+  );
 }

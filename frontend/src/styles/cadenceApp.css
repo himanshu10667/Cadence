@@ -1,0 +1,763 @@
+/* Shared Cadence Auth & Dashboard Shell */
+.cad-shell {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--cad-bg);
+  color: var(--cad-text);
+  font-family: var(--cad-font-sans);
+  overflow-x: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+.cad-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 15%,
+    rgba(11, 13, 14, 0.35) 0%,
+    rgba(11, 13, 14, 0.85) 80%
+  );
+}
+
+.cad-shell-header,
+.cad-auth-layout,
+.cad-dash-content,
+.cad-shell-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Top Navigation Bar */
+.cad-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1.25rem, 5vw, 4rem);
+  background: rgba(11, 13, 14, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--cad-border);
+}
+
+.cad-back-link,
+.cad-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--cad-radius-sm);
+  background: rgba(24, 28, 32, 0.85);
+  border: 1px solid var(--cad-border-strong);
+  color: var(--cad-text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s var(--cad-ease), color 0.2s var(--cad-ease);
+}
+
+.cad-back-link:hover,
+.cad-nav-btn:hover {
+  border-color: var(--cad-accent);
+  color: var(--cad-text);
+}
+
+.cad-nav-btn.danger:hover {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+.cad-dash-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ==================== AUTHENTICATION PAGE ==================== */
+.cad-auth-layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 3.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.cad-auth-intro h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--cad-text);
+}
+
+.cad-auth-intro h1 .cad-accent-word {
+  color: var(--cad-accent);
+}
+
+.cad-auth-desc {
+  margin: 0 0 2rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--cad-text-muted);
+  max-width: 46ch;
+}
+
+.cad-auth-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.cad-auth-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.cad-auth-benefit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--cad-accent-dim);
+  color: var(--cad-accent);
+  flex-shrink: 0;
+}
+
+.cad-auth-benefit strong {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--cad-text);
+  margin-bottom: 0.15rem;
+}
+
+.cad-auth-benefit p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--cad-text-subtle);
+}
+
+.cad-auth-card {
+  background: rgba(18, 21, 24, 0.94);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-lg);
+  padding: clamp(1.6rem, 3vw, 2.35rem);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.cad-auth-card-head {
+  margin-bottom: 1.75rem;
+}
+
+.cad-auth-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--cad-accent-dim);
+  color: var(--cad-accent);
+  margin-bottom: 1rem;
+}
+
+.cad-auth-card-head h2 {
+  margin: 0.45rem 0 0.45rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.025em;
+  color: var(--cad-text);
+}
+
+.cad-auth-card-head p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--cad-text-subtle);
+}
+
+.cad-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.cad-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cad-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--cad-text-muted);
+}
+
+.cad-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--cad-radius-sm);
+  background: #0b0d0e;
+  border: 1px solid var(--cad-border-strong);
+  color: var(--cad-text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: border-color 0.2s var(--cad-ease), box-shadow 0.2s var(--cad-ease);
+}
+
+.cad-field input::placeholder {
+  color: #7c8794;
+}
+
+.cad-field input:focus {
+  outline: none;
+  border-color: var(--cad-accent);
+  box-shadow: 0 0 0 3px var(--cad-accent-dim);
+}
+
+.cad-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cad-password-wrap input {
+  padding-right: 2.75rem;
+}
+
+.cad-password-toggle {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 0.2rem;
+}
+
+.cad-password-toggle:hover {
+  color: var(--cad-text);
+}
+
+.cad-error-banner {
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--cad-radius-sm);
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+  font-size: 0.9rem;
+}
+
+.cad-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.88rem 1.25rem;
+  margin-top: 0.25rem;
+  border-radius: var(--cad-radius-sm);
+  background: var(--cad-accent);
+  border: 1px solid var(--cad-accent);
+  color: #0b0d0e;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s var(--cad-ease), transform 0.2s var(--cad-ease);
+}
+
+.cad-submit-btn:hover:not(:disabled) {
+  background: var(--cad-accent-hover);
+  transform: translateY(-1px);
+}
+
+.cad-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.cad-auth-switch {
+  margin-top: 1.4rem;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--cad-text-subtle);
+}
+
+.cad-auth-switch button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cad-accent);
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.cad-auth-switch button:hover {
+  text-decoration: underline;
+}
+
+.cad-auth-card-foot {
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--cad-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.cad-auth-card-foot svg {
+  color: var(--cad-accent);
+}
+
+/* ==================== DASHBOARD PAGE ==================== */
+.cad-dash-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 3.5rem;
+  box-sizing: border-box;
+}
+
+.cad-dash-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.cad-dash-welcome h1 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--cad-text);
+}
+
+.cad-dash-welcome h1 .cad-accent-word {
+  color: var(--cad-accent);
+}
+
+.cad-dash-welcome p {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--cad-text-muted);
+  max-width: 50ch;
+  line-height: 1.6;
+}
+
+.cad-dash-welcome-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(24, 28, 32, 0.9);
+  border: 1px solid var(--cad-border-strong);
+  color: var(--cad-accent);
+  flex-shrink: 0;
+}
+
+.cad-dash-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.cad-dash-card {
+  background: rgba(18, 21, 24, 0.92);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-lg);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.35rem;
+  backdrop-filter: blur(10px);
+}
+
+.cad-dash-card h2 {
+  margin: 0.45rem 0 0.45rem;
+  font-size: 1.4rem;
+  color: var(--cad-text);
+  letter-spacing: -0.02em;
+}
+
+.cad-dash-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--cad-text-muted);
+  line-height: 1.55;
+}
+
+.cad-join-form {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.cad-join-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--cad-radius-sm);
+  background: #0b0d0e;
+  border: 1px solid var(--cad-border-strong);
+  color: var(--cad-text);
+  font-size: 0.94rem;
+}
+
+.cad-join-form input:focus {
+  outline: none;
+  border-color: var(--cad-accent);
+  box-shadow: 0 0 0 3px var(--cad-accent-dim);
+}
+
+.cad-join-form button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.8rem 1.25rem;
+  border-radius: var(--cad-radius-sm);
+  background: rgba(24, 28, 32, 0.95);
+  border: 1px solid var(--cad-accent);
+  color: var(--cad-accent);
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: background 0.2s var(--cad-ease), color 0.2s var(--cad-ease);
+}
+
+.cad-join-form button:hover:not(:disabled) {
+  background: var(--cad-accent);
+  color: #0b0d0e;
+}
+
+.cad-recent-section {
+  margin-top: 2.5rem;
+}
+
+.cad-recent-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.cad-recent-head h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.45rem;
+  color: var(--cad-text);
+}
+
+.cad-meeting-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.cad-meeting-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+  background: rgba(18, 21, 24, 0.9);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-md);
+}
+
+.cad-meeting-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cad-meeting-info strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--cad-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cad-meeting-info span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--cad-text-subtle);
+  margin-top: 0.2rem;
+}
+
+.cad-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--cad-radius-sm);
+  background: rgba(24, 28, 32, 0.9);
+  border: 1px solid var(--cad-border-strong);
+  color: var(--cad-text-muted);
+  cursor: pointer;
+}
+
+.cad-icon-btn:hover {
+  border-color: var(--cad-accent);
+  color: var(--cad-accent);
+}
+
+.cad-rejoin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--cad-radius-sm);
+  background: var(--cad-accent-dim);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cad-rejoin-btn:hover {
+  background: var(--cad-accent);
+  color: #0b0d0e;
+}
+
+.cad-empty-box {
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  background: rgba(18, 21, 24, 0.85);
+  border: 1px dashed var(--cad-border-strong);
+  border-radius: var(--cad-radius-lg);
+}
+
+.cad-empty-box h3 {
+  margin: 0.75rem 0 0.35rem;
+  color: var(--cad-text);
+}
+
+.cad-empty-box p {
+  margin: 0;
+  color: var(--cad-text-subtle);
+  font-size: 0.94rem;
+}
+
+.cad-spinner {
+  animation: cadSpin 0.9s linear infinite;
+}
+
+@keyframes cadSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Footer */
+.cad-shell-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+  border-top: 1px solid var(--cad-border);
+  font-size: 0.88rem;
+  color: var(--cad-text-subtle);
+}
+
+@media (max-width: 900px) {
+  .cad-auth-layout,
+  .cad-dash-actions {
+    grid-template-columns: 1fr;
+  }
+  .cad-dash-welcome-icon {
+    display: none;
+  }
+}
+
+
+/* Dynamic Site-Wide Entrances & Hover Motion */
+.cad-auth-intro .cad-eyebrow,
+.cad-dash-welcome .cad-eyebrow {
+  animation: cadFadeUp 0.5s var(--cad-ease) 0.04s both;
+}
+
+.cad-auth-intro h1,
+.cad-dash-welcome h1 {
+  animation: cadFadeUp 0.55s var(--cad-ease) 0.1s both;
+}
+
+.cad-auth-desc,
+.cad-dash-welcome p {
+  animation: cadFadeUp 0.55s var(--cad-ease) 0.18s both;
+}
+
+.cad-auth-benefits {
+  animation: cadFadeUp 0.55s var(--cad-ease) 0.25s both;
+}
+
+.cad-auth-card {
+  animation: cadScaleIn 0.6s var(--cad-ease) 0.15s both;
+  transition: border-color 0.3s var(--cad-ease), box-shadow 0.3s var(--cad-ease);
+}
+
+.cad-auth-card:hover {
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.6), 0 0 24px rgba(245, 158, 11, 0.08);
+}
+
+.cad-dash-card {
+  animation: cadFadeUp 0.55s var(--cad-ease) 0.18s both;
+  transition: transform 0.3s var(--cad-ease), border-color 0.3s var(--cad-ease), box-shadow 0.3s var(--cad-ease);
+}
+
+.cad-dash-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(245, 158, 11, 0.5);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 20px rgba(245, 158, 11, 0.1);
+}
+
+.cad-meeting-row {
+  animation: cadFadeUp 0.45s var(--cad-ease) 0.22s both;
+  transition: transform 0.25s var(--cad-ease), border-color 0.25s var(--cad-ease), background 0.25s var(--cad-ease);
+}
+
+.cad-meeting-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(24, 28, 32, 0.96);
+}
+
+
+/* Clean Hover Lift on Dashboard & Auth Titles */
+.cad-dash-card h2,
+.cad-auth-benefit strong {
+  display: block;
+  transition: color 0.25s var(--cad-ease), transform 0.25s var(--cad-ease);
+}
+
+.cad-dash-card:hover h2,
+.cad-auth-benefit:hover strong {
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+
+/* ==================== TWO-COLUMN CADENCE LOBBY ==================== */
+.cad-lobby-layout {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 3.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  box-sizing: border-box;
+}
+
+.cad-lobby-stage {
+  background: rgba(18, 21, 24, 0.92);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: cadScaleIn 0.6s var(--cad-ease) 0.1s both;
+  transition: transform 0.35s var(--cad-ease), border-color 0.35s var(--cad-ease), box-shadow 0.35s var(--cad-ease);
+}
+
+.cad-lobby-stage:hover {
+  transform: translateY(-4px);
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.62), 0 0 24px rgba(245, 158, 11, 0.1);
+}
+
+.cad-lobby-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1px solid var(--cad-border);
+  background: rgba(11, 13, 14, 0.75);
+  font-size: 0.82rem;
+  color: var(--cad-text-subtle);
+}
+
+.cad-lobby-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #080a0b;
+  overflow: hidden;
+}
+
+.cad-lobby-video-wrap video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.cad-lobby-panel {
+  background: rgba(18, 21, 24, 0.94);
+  border: 1px solid var(--cad-border-strong);
+  border-radius: var(--cad-radius-lg);
+  padding: clamp(1.6rem, 3vw, 2.25rem);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  animation: cadFadeUp 0.55s var(--cad-ease) 0.16s both;
+  transition: border-color 0.3s var(--cad-ease), box-shadow 0.3s var(--cad-ease);
+}
+
+.cad-lobby-panel:hover {
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.cad-lobby-panel h1 {
+  margin: 0.2rem 0 0.55rem;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--cad-text);
+}
+
+.cad-lobby-panel p {
+  margin: 0 0 1.6rem;
+  font-size: 0.95rem;
+  color: var(--cad-text-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .cad-lobby-layout {
+    grid-template-columns: 1fr;
+  }
+}

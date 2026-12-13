@@ -13,9 +13,9 @@
     min-height: 480px;
     overflow: hidden;
     background:
-        radial-gradient(ellipse at 50% -20%, rgba(100, 121, 245, 0.13), transparent 55%),
-        #0b0e17;
-    color: #f1f3f9;
+        radial-gradient(ellipse at 50% -20%, rgba(245, 158, 11, 0.08), transparent 55%),
+        #0b0d0e;
+    color: #e8ecf0;
     font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     transition: grid-template-columns 0.25s ease;
 }
@@ -27,6 +27,8 @@
 
 /* Participant grid */
 .conferenceView {
+    position: relative;
+    z-index: 2;
     grid-column: 1 / -1;
     grid-row: 1;
     display: grid;
@@ -42,7 +44,7 @@
     padding: clamp(16px, 2.5vw, 36px);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(100, 121, 245, 0.4) transparent;
+    scrollbar-color: rgba(245, 158, 11, 0.35) transparent;
 }
 
 .chatOpen .conferenceView {
@@ -56,9 +58,9 @@
     aspect-ratio: 16 / 9;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid rgba(170, 179, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px;
-    background: #171d2b;
+    background: #121518;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
     justify-self: center;
 }
@@ -80,8 +82,8 @@
     left: 12px;
     padding: 6px 11px;
     border-radius: 8px;
-    background: rgba(11, 14, 23, 0.78);
-    color: #f1f3f9;
+    background: rgba(11, 13, 14, 0.82);
+    color: #e8ecf0;
     font-size: 0.8rem;
     font-weight: 600;
     backdrop-filter: blur(8px);
@@ -105,7 +107,7 @@
     padding: 8px 14px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
-    background: rgba(29, 35, 51, 0.92);
+    background: rgba(20, 24, 28, 0.94);
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -128,7 +130,7 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    background: rgba(23, 29, 43, 0.97);
+    background: rgba(18, 21, 24, 0.96);
     border-left: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: -12px 0 35px rgba(0, 0, 0, 0.2);
     backdrop-filter: blur(20px);
@@ -160,7 +162,7 @@
     flex-shrink: 0;
     margin: 0;
     padding: 20px 24px 16px;
-    color: #f1f3f9;
+    color: #e8ecf0;
     font-size: 1.2rem;
     font-weight: 700;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -176,7 +178,7 @@
     padding: 18px 20px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(100, 121, 245, 0.45) transparent;
+    scrollbar-color: rgba(245, 158, 11, 0.4) transparent;
 }
 
 .chattingDisplay::-webkit-scrollbar {
@@ -188,7 +190,7 @@
 }
 
 .chattingDisplay::-webkit-scrollbar-thumb {
-    background: rgba(100, 121, 245, 0.4);
+    background: rgba(245, 158, 11, 0.35);
     border-radius: 10px;
 }
 
@@ -199,7 +201,7 @@
     gap: 10px;
     padding: 14px 16px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(11, 14, 23, 0.35);
+    background: rgba(11, 13, 14, 0.55);
 }
 
 /* Tablet */
@@ -298,7 +300,7 @@
     width: auto;
     height: auto;
     margin: 14px 12px 14px 0;
-    border: 1px solid rgba(170, 179, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
 }
@@ -315,7 +317,7 @@
         width: auto;
         height: auto;
         margin: 10px 12px;
-        border: 1px solid rgba(170, 179, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 16px;
     }
 
@@ -347,7 +349,7 @@
 .screenShareVideo {
     transform: none !important;
     object-fit: contain !important;
-    background: #080a10;
+    background: #080a0b;
 }
 
 

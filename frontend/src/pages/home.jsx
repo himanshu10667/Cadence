@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Video,
   VideoIcon,
@@ -18,7 +18,29 @@ import {
 
 import { AuthContext } from "../contexts/AuthContext.jsx";
 import withAuth from "../utils/withAuth.jsx";
-import "../App.css";
+import CadenceNetwork from "../components/CadenceNetwork.jsx";
+import HoverWords from "../components/HoverWords.jsx";
+import "../styles/cadenceTheme.css";
+import "../styles/landing.css";
+import "../styles/cadenceApp.css";
+
+function CadenceMark() {
+  return (
+    <span className="cad-brand-mark" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="3.5" cy="8" r="2" fill="currentColor" />
+        <circle cx="12.5" cy="3.5" r="2" fill="currentColor" />
+        <circle cx="12.5" cy="12.5" r="2" fill="currentColor" />
+        <path
+          d="M5.2 7.1L10.8 4.4M5.2 8.9L10.8 11.6"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
 
 export function HomeComponent() {
   const navigate = useNavigate();
@@ -76,7 +98,7 @@ export function HomeComponent() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to join right now. Please try again."
+          "Unable to join right now. Please try again."
       );
     } finally {
       setJoining(false);
@@ -94,9 +116,11 @@ export function HomeComponent() {
       });
     }
 
-    const randomCode = Array.from(bytes, byte =>
+    const randomCode = Array.from(bytes, (byte) =>
       byte.toString(16).padStart(2, "0")
-    ).join("").toUpperCase();
+    )
+      .join("")
+      .toUpperCase();
 
     const code = `MF-${randomCode}`;
     await openMeeting(code);
@@ -134,98 +158,103 @@ export function HomeComponent() {
   const recentMeetings = meetings.slice(0, 4);
 
   return (
-    <main className="mf-dashboard">
-      <header className="mf-dashboard-nav">
-        <a href="/" className="mf-brand" aria-label="MeetFlow home">
-          <span className="mf-brand-icon">
-            <img src="/brand/meetflow-logo-master.png" alt="" />
-          </span>
-          <span>meet<span>flow</span></span>
-        </a>
+    <main className="cad-shell">
+      <CadenceNetwork />
+      <header className="cad-shell-header">
+        <Link to="/home" className="cad-brand" aria-label="Cadence dashboard">
+          <CadenceMark />
+          <span>cadence</span>
+        </Link>
 
-        <nav className="mf-dashboard-nav-actions">
+        <nav className="cad-dash-nav-actions">
           <button
-            className="mf-dashboard-history-link"
+            type="button"
+            className="cad-nav-btn"
             onClick={() => navigate("/history")}
           >
-            <History size={17} />
+            <History size={16} />
             Meeting history
           </button>
 
-          <button className="mf-dashboard-logout" onClick={logout}>
-            <LogOut size={17} />
+          <button
+            type="button"
+            className="cad-nav-btn danger"
+            onClick={logout}
+          >
+            <LogOut size={16} />
             <span>Log out</span>
           </button>
         </nav>
       </header>
 
-      <div className="mf-dashboard-content">
-        <section className="mf-dashboard-welcome">
+      <div className="cad-dash-content">
+        <section className="cad-dash-welcome">
           <div>
-            <div className="mf-dashboard-eyebrow">
-              <span />
-              YOUR MEETING SPACE
+            <div className="cad-eyebrow">
+              <span className="cad-pulse-dot" />
+              Your meeting space
             </div>
 
             <h1>
-              Let's make something
+              <HoverWords text="Let's make something" />
               <br />
-              <span>happen today.</span>
+              <HoverWords text="happen today." accent />
             </h1>
 
             <p>
-              Start a conversation, bring your team together,
-              or jump back into a recent meeting.
+              Start a conversation, bring your team together, or jump back into
+              a recent meeting.
             </p>
           </div>
 
-          <div className="mf-dashboard-welcome-icon">
-            <Users size={36} />
+          <div className="cad-dash-welcome-icon">
+            <Users size={30} />
           </div>
         </section>
 
-        <section className="mf-dashboard-actions">
-          <article className="mf-dashboard-create">
-            <div className="mf-dashboard-action-icon">
-              <VideoIcon size={23} />
-            </div>
-
+        <section className="cad-dash-actions">
+          <article className="cad-dash-card">
             <div>
-              <span className="mf-dashboard-card-label">START SOMETHING NEW</span>
+              <div className="cad-card-icon">
+                <VideoIcon size={21} />
+              </div>
+              <span className="cad-section-label" style={{ marginBottom: 0 }}>
+                Start something new
+              </span>
               <h2>Create a meeting</h2>
-              <p>
-                Start a new meeting and invite others to join you.
-              </p>
+              <p>Start a new meeting and invite others to join you.</p>
             </div>
 
             <button
-              className="mf-dashboard-primary"
+              type="button"
+              className="cad-submit-btn"
               onClick={createMeeting}
               disabled={joining}
             >
               {joining ? (
-                <LoaderCircle size={18} className="mf-dashboard-spinner" />
+                <LoaderCircle size={18} className="cad-spinner" />
               ) : (
-                <Plus size={19} />
+                <Plus size={18} />
               )}
               Create new meeting
               <ArrowRight size={17} />
             </button>
           </article>
 
-          <article className="mf-dashboard-join">
-            <div className="mf-dashboard-action-icon secondary">
-              <Link2 size={22} />
-            </div>
-
+          <article className="cad-dash-card">
             <div>
-              <span className="mf-dashboard-card-label">HAVE A MEETING CODE?</span>
+              <div className="cad-card-icon">
+                <Link2 size={21} />
+              </div>
+              <span className="cad-section-label" style={{ marginBottom: 0 }}>
+                Have a meeting code?
+              </span>
               <h2>Join a meeting</h2>
               <p>Enter the code shared with you to join a room.</p>
             </div>
 
             <form
-              className="mf-dashboard-join-form"
+              className="cad-join-form"
               onSubmit={(event) => {
                 event.preventDefault();
                 openMeeting(meetingCode);
@@ -241,51 +270,54 @@ export function HomeComponent() {
 
               <button type="submit" disabled={joining}>
                 {joining ? "Joining..." : "Join"}
-                {!joining && <ArrowRight size={17} />}
+                {!joining && <ArrowRight size={16} />}
               </button>
             </form>
           </article>
         </section>
 
         {error && (
-          <div className="mf-dashboard-error" role="alert">
+          <div className="cad-error-banner" role="alert">
             {error}
           </div>
         )}
 
-        <section className="mf-dashboard-recent">
-          <div className="mf-dashboard-section-heading">
+        <section className="cad-recent-section">
+          <div className="cad-recent-head">
             <div>
-              <span className="mf-dashboard-card-label">PICK UP WHERE YOU LEFT OFF</span>
+              <span className="cad-section-label" style={{ marginBottom: 0 }}>
+                Pick up where you left off
+              </span>
               <h2>Recent meetings</h2>
             </div>
 
             <button
-              className="mf-dashboard-view-all"
+              type="button"
+              className="cad-nav-btn"
               onClick={() => navigate("/history")}
             >
               View all
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </button>
           </div>
 
           {loadingHistory ? (
-            <div className="mf-dashboard-empty">
-              <LoaderCircle size={24} className="mf-dashboard-spinner" />
-              <p>Loading your meetings...</p>
+            <div className="cad-empty-box">
+              <LoaderCircle size={24} className="cad-spinner" />
+              <p style={{ marginTop: "0.75rem" }}>Loading your meetings...</p>
             </div>
           ) : recentMeetings.length > 0 ? (
-            <div className="mf-dashboard-meeting-list">
+            <div className="cad-meeting-list">
               {recentMeetings.map((meeting, index) => (
                 <article
-                  className="mf-dashboard-meeting"
+                  className="cad-meeting-row"
                   key={meeting._id || `${meeting.meetingCode}-${index}`}
                 >
-                  <div className="mf-dashboard-meeting-icon">
-                    <Video size={20} />
+                  <div className="cad-card-icon" style={{ marginBottom: 0 }}>
+                    <Video size={18} />
                   </div>
 
-                  <div className="mf-dashboard-meeting-info">
+                  <div className="cad-meeting-info">
                     <strong>{meeting.meetingCode || "Meeting"}</strong>
                     <span>
                       <CalendarDays size={13} />
@@ -294,47 +326,51 @@ export function HomeComponent() {
                   </div>
 
                   <button
-                    className="mf-dashboard-copy"
+                    type="button"
+                    className="cad-icon-btn"
                     onClick={() => copyMeetingCode(meeting.meetingCode)}
                     aria-label={`Copy ${meeting.meetingCode}`}
                     title="Copy meeting code"
                   >
                     {copiedCode === meeting.meetingCode ? (
-                      <Check size={17} />
+                      <Check size={16} />
                     ) : (
-                      <Copy size={17} />
+                      <Copy size={16} />
                     )}
                   </button>
 
                   <button
-                    className="mf-dashboard-rejoin"
-                    onClick={() => navigate(`/${encodeURIComponent(meeting.meetingCode)}`)}
+                    type="button"
+                    className="cad-rejoin-btn"
+                    onClick={() =>
+                      navigate(`/${encodeURIComponent(meeting.meetingCode)}`)
+                    }
                   >
                     Rejoin
-                    <ArrowRight size={15} />
+                    <ArrowRight size={14} />
                   </button>
                 </article>
               ))}
             </div>
           ) : (
-            <div className="mf-dashboard-empty">
-              <div className="mf-dashboard-empty-icon">
-                <Clock3 size={25} />
+            <div className="cad-empty-box">
+              <div className="cad-card-icon" style={{ margin: "0 auto" }}>
+                <Clock3 size={22} />
               </div>
               <h3>No meetings yet</h3>
               <p>
-                Your recent meetings will show up here.
-                Start your first conversation!
+                Your recent meetings will show up here. Start your first
+                conversation!
               </p>
             </div>
           )}
         </section>
-
-        <footer className="mf-dashboard-footer">
-          <span>© {new Date().getFullYear()} MeetFlow</span>
-          <span>Meet better. Work closer.</span>
-        </footer>
       </div>
+
+      <footer className="cad-shell-footer">
+        <span>© {new Date().getFullYear()} Cadence</span>
+        <span>Meet better. Work closer.</span>
+      </footer>
     </main>
   );
 }

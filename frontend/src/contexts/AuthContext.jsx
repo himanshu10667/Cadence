@@ -54,6 +54,30 @@ export default function AuthProvider({ children }) {
             }
         }
 
+    const getCurrentUser = async () => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            setUserData(null);
+            throw new Error("No active session");
+        }
+
+        const request = await client.get("/profile", {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        setUserData(request.data);
+        return request.data;
+    };
+
+    const logout = () => {
+        localStorage.removeItem("token");
+        setUserData(null);
+        navigate("/auth?mode=login", { replace: true });
+    };
+
     const getHistoryOfuser = async () => {
         try {
             let request = await client.get("/get_all_activity", {params: {
@@ -82,6 +106,8 @@ export default function AuthProvider({ children }) {
         setUserData,
         addToUserHistory,
         getHistoryOfuser,
+        getCurrentUser,
+        logout,
         handleRegister,
         handleLogin,
     }

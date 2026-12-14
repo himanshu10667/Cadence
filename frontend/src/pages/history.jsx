@@ -11,11 +11,13 @@ import { AuthContext } from "../contexts/AuthContext";
 import CadenceBrand from "../components/CadenceBrand.jsx";
 import HoverWords from "../components/HoverWords.jsx";
 import CadenceNetwork from "../components/CadenceNetwork.jsx";
+import ProfileMenu from "../components/ProfileMenu.jsx";
+import withAuth from "../utils/withAuth.jsx";
 import "../styles/cadenceTheme.css";
 import "../styles/landing.css";
 import "../styles/cadenceApp.css";
 
-export default function History() {
+function History() {
   const { getHistoryOfuser } = useContext(AuthContext);
   const [meetings, setMeetings] = useState([]);
   const routeTo = useNavigate();
@@ -48,14 +50,21 @@ export default function History() {
       <header className="cad-shell-header">
         <CadenceBrand to="/home" label="Cadence dashboard" />
 
-        <button
-          type="button"
-          className="cad-nav-btn"
-          onClick={() => routeTo("/home")}
-        >
-          <ArrowLeft size={16} />
-          Back to dashboard
-        </button>
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "12px"
+        }}>
+          <button
+            type="button"
+            className="cad-nav-btn"
+            onClick={() => routeTo("/home")}
+          >
+            <ArrowLeft size={16} />
+            Back to dashboard
+          </button>
+          <ProfileMenu />
+        </div>
       </header>
 
       <div className="cad-dash-content">
@@ -120,3 +129,6 @@ export default function History() {
     </main>
   );
 }
+
+const AuthenticatedHistory = withAuth(History);
+export default AuthenticatedHistory;

@@ -5,7 +5,7 @@ const withAuth = (WrappedComponent) => {
     const token = localStorage.getItem("token");
 
     if (!token) {
-      return <Navigate to="/auth?mode=login" replace />;
+      return <Navigate to="/" replace />;
     }
 
     return <WrappedComponent {...props} />;

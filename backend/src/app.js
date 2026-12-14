@@ -31,10 +31,6 @@ app.use(express.urlencoded({ limit: "40kb", extended: true }));
 // API routes
 app.use("/api/v1/users", userRoutes);
 
-app.get("/home", (req, res) => {
-    return res.json({ hello: "world" });
-});
-
 // Serve frontend build in production
 app.use(express.static(path.join(__dirname, "../../frontend/dist")));
 

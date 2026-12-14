@@ -3,30 +3,10 @@ import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { AuthContext } from "../contexts/AuthContext.jsx";
 
 export default function ProfileMenu() {
-    const { userData, getCurrentUser, logout } = useContext(AuthContext);
+    const { userData, authStatus, logout } = useContext(AuthContext);
     const [open, setOpen] = useState(false);
-    const [loading, setLoading] = useState(!userData);
     const menuRef = useRef(null);
-
-    useEffect(() => {
-        let active = true;
-
-        if (!userData) {
-            getCurrentUser()
-                .catch((error) => {
-                    console.error("Could not load profile:", error);
-                })
-                .finally(() => {
-                    if (active) setLoading(false);
-                });
-        } else {
-            setLoading(false);
-        }
-
-        return () => {
-            active = false;
-        };
-    }, [userData, getCurrentUser]);
+    const loading = authStatus === "checking";
 
     useEffect(() => {
         const handlePointerDown = (event) => {

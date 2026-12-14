@@ -1,121 +1,172 @@
-import { createContext } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useState, useContext } from "react";
 import httpStatus from "http-status";
 
-import { IS_PROD, server } from "../environment";
-
+import { server } from "../environment";
 
 export const AuthContext = createContext({});
 
 const client = axios.create({
     baseURL: `${server}/api/v1/users`
-})
+});
 
 export default function AuthProvider({ children }) {
-
     const [userData, setUserData] = useState(null);
+    const [authStatus, setAuthStatus] = useState("checking");
     const navigate = useNavigate();
 
-
-    const handleRegister = async (name, userName, password) => {
-        try {
-            let request = await client.post("/register", {
-                name: name,
-                username: userName,
-                password: password
-            })
-
-            if (request.status === httpStatus.CREATED && request.data.token) {
-                localStorage.setItem("token", request.data.token);
-                navigate("/home");
-            }
-            return request.data.message;
-        } catch(err) {
-            // Re-throw the error so it can be handled in the component
-            throw err;
-        }
-    }
-
-        const handleLogin = async (userName, password) => {
-            try {
-                let request = await client.post("/login", {
-                    username: userName,
-                    password: password
-                })
-
-                if (request.status === httpStatus.OK) {
-                    localStorage.setItem("token", request.data.token);
-                    navigate("/home");
-                }
-            } catch(err) {
-                throw err;
-            }
-        }
-
-    const getCurrentUser = async () => {
+    const getCurrentUser = useCallback(async () => {
         const token = localStorage.getItem("token");
 
         if (!token) {
             setUserData(null);
-            throw new Error("No active session");
+            setAuthStatus("unauthenticated");
+            return null;
         }
 
-        const request = await client.get("/profile", {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
+        try {
+            const request = await client.get("/profile", {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
 
-        setUserData(request.data);
-        return request.data;
+            setUserData(request.data);
+            setAuthStatus("authenticated");
+            return request.data;
+        } catch (error) {
+            if (error.response?.status === httpStatus.UNAUTHORIZED) {
+                localStorage.removeItem("token");
+                setUserData(null);
+                setAuthStatus("unauthenticated");
+            } else {
+                // Preserve the token if the server is unavailable.
+                setAuthStatus("error");
+            }
+
+            throw error;
+        }
+    }, []);
+
+    // Restore and validate an existing session on application startup.
+    useEffect(() => {
+        getCurrentUser().catch((error) => {
+            console.error("Initial authentication check failed:", error);
+        });
+    }, [getCurrentUser]);
+
+    const handleRegister = async (name, userName, password) => {
+        try {
+            const request = await client.post("/register", {
+                name,
+                username: userName,
+                password
+            });
+
+            if (
+                request.status === httpStatus.CREATED &&
+                request.data.token
+            ) {
+                localStorage.setItem("token", request.data.token);
+                await getCurrentUser();
+                navigate("/home", { replace: true });
+            }
+
+            return request.data.message;
+        } catch (error) {
+            throw error;
+        }
     };
 
-    const logout = () => {
-        localStorage.removeItem("token");
-        setUserData(null);
-        navigate("/auth?mode=login", { replace: true });
+    const handleLogin = async (userName, password) => {
+        try {
+            const request = await client.post("/login", {
+                username: userName,
+                password
+            });
+
+            if (
+                request.status === httpStatus.OK &&
+                request.data.token
+            ) {
+                localStorage.setItem("token", request.data.token);
+                await getCurrentUser();
+                navigate("/home", { replace: true });
+            }
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    const logout = async () => {
+        const token = localStorage.getItem("token");
+
+        try {
+            if (token) {
+                await client.post(
+                    "/logout",
+                    {},
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+            }
+        } catch (error) {
+            console.error("Backend logout request failed:", error);
+        } finally {
+            // Always clear this browser's local session.
+            localStorage.removeItem("token");
+            setUserData(null);
+            setAuthStatus("unauthenticated");
+            navigate("/auth?mode=login", { replace: true });
+        }
     };
 
     const getHistoryOfuser = async () => {
         try {
-            let request = await client.get("/get_all_activity", {params: {
-                token: localStorage.getItem("token")
-            }});
+            const request = await client.get("/get_all_activity", {
+                params: {
+                    token: localStorage.getItem("token")
+                }
+            });
             return request.data;
-        } catch(err) {
-            throw err;
+        } catch (error) {
+            throw error;
         }
-    }
+    };
 
     const addToUserHistory = async (meetingCode) => {
         try {
-            let request = await client.post("/add_to_activity", {
+            const request = await client.post("/add_to_activity", {
                 token: localStorage.getItem("token"),
                 meeting_code: meetingCode
             });
             return request;
-        } catch(err) {
-            throw err;
+        } catch (error) {
+            throw error;
         }
-    }
+    };
 
     const data = {
         userData,
         setUserData,
+        authStatus,
+        isAuthenticated: authStatus === "authenticated",
+        authLoading: authStatus === "checking",
         addToUserHistory,
         getHistoryOfuser,
         getCurrentUser,
         logout,
         handleRegister,
-        handleLogin,
-    }
+        handleLogin
+    };
 
     return (
         <AuthContext.Provider value={data}>
             {children}
         </AuthContext.Provider>
-    )
+    );
 }
-

@@ -409,3 +409,147 @@
         aspect-ratio: 16 / 9;
     }
 }
+
+/* Cadence collaborative whiteboard sidebar */
+.meetVideoContainer.whiteboardOpen {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 42vw);
+}
+
+.whiteboardOpen .conferenceView {
+    grid-column: 1;
+}
+
+.whiteboardOpen .buttonContainers {
+    grid-column: 1;
+}
+
+/* Mobile: video, whiteboard, then controls */
+@media (max-width: 700px) {
+    .meetVideoContainer.whiteboardOpen {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows:
+            minmax(0, 1fr)
+            minmax(180px, 38svh)
+            76px;
+    }
+
+    .whiteboardOpen .conferenceView {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .whiteboardOpen .buttonContainers {
+        grid-column: 1;
+        grid-row: 3;
+    }
+}
+
+
+/* =========================================
+   CADENCE — RESIZABLE WHITEBOARD WORKSPACE
+========================================= */
+
+.meetVideoContainer.whiteboardOpen {
+    grid-template-columns:
+        minmax(220px, var(--participant-pane-width, 32%))
+        10px
+        minmax(320px, 1fr);
+    grid-template-rows: minmax(0, 1fr) 84px;
+}
+
+.whiteboardOpen .conferenceView {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: stretch;
+    align-items: start;
+    gap: 14px;
+    padding: 16px 12px;
+    overflow-y: auto;
+}
+
+.whiteboardOpen .conferenceView .videoTile {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    justify-self: stretch;
+}
+
+.whiteboardOpen .conferenceView:has(.screenShareTile) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: start;
+}
+
+.whiteboardOpen .conferenceView .screenShareTile,
+.whiteboardOpen .conferenceView .videoTile:not(.screenShareTile) {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.whiteboardOpen .buttonContainers {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.whiteboardResizeHandle {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 40;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    width: 10px;
+    min-width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+    background: transparent;
+}
+
+.whiteboardResizeHandle span {
+    width: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.13);
+    transition: background 0.18s ease, width 0.18s ease;
+}
+
+.whiteboardResizeHandle:hover span,
+.whiteboardResizeHandle:focus-visible span {
+    width: 5px;
+    background: #f59e0b;
+}
+
+.whiteboardResizeHandle:focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: -2px;
+}
+
+@media (max-width: 700px) {
+    .meetVideoContainer.whiteboardOpen {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows:
+            minmax(0, 1fr)
+            minmax(180px, 38svh)
+            76px;
+    }
+
+    .whiteboardOpen .conferenceView {
+        grid-column: 1;
+        grid-row: 1;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+    }
+
+    .whiteboardOpen .buttonContainers {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .whiteboardResizeHandle {
+        display: none;
+    }
+}

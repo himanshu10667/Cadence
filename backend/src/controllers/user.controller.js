@@ -62,6 +62,39 @@ const register = async (req, res) => {
     }
 }
 
+const getProfile = async (req, res) => {
+    const authorization = req.headers.authorization || "";
+    const token = authorization.startsWith("Bearer ")
+        ? authorization.slice(7)
+        : null;
+
+    if (!token) {
+        return res.status(httpStatus.UNAUTHORIZED).json({
+            message: "Authentication token is required"
+        });
+    }
+
+    try {
+        const user = await User.findOne({ token }).select("name username");
+
+        if (!user) {
+            return res.status(httpStatus.UNAUTHORIZED).json({
+                message: "Invalid or expired session"
+            });
+        }
+
+        return res.status(httpStatus.OK).json({
+            name: user.name,
+            username: user.username
+        });
+    } catch (error) {
+        console.error("Profile lookup failed:", error);
+        return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+            message: "Unable to retrieve profile"
+        });
+    }
+};
+
 const getuserHistory = async (req, res) => {
     const {token} = req.query;
 
@@ -92,4 +125,4 @@ const addToHistory = async (req, res) => {
     }
 }
 
-export { login, register, getuserHistory, addToHistory};
+export { login, register, getuserHistory, addToHistory, getProfile };

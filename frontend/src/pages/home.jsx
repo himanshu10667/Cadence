@@ -1,10 +1,9 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Video,
   VideoIcon,
   Clock3,
-  LogOut,
   ArrowRight,
   Plus,
   History,
@@ -20,6 +19,7 @@ import { AuthContext } from "../contexts/AuthContext.jsx";
 import withAuth from "../utils/withAuth.jsx";
 import CadenceNetwork from "../components/CadenceNetwork.jsx";
 import HoverWords from "../components/HoverWords.jsx";
+import ProfileMenu from "../components/ProfileMenu.jsx";
 import "../styles/cadenceTheme.css";
 import "../styles/landing.css";
 import "../styles/cadenceApp.css";
@@ -44,6 +44,30 @@ function CadenceMark() {
 
 export function HomeComponent() {
   const navigate = useNavigate();
+
+  const location = useLocation();
+
+  const [notification, setNotification] = useState(
+    location.state?.notification || null
+  );
+
+  useEffect(() => {
+      if (location.state?.notification) {
+          setNotification(location.state.notification);
+      }
+  }, [location.state]);
+
+  useEffect(() => {
+      if (!notification) return;
+
+      const timeout = window.setTimeout(() => {
+          setNotification(null);
+      }, 6000);
+
+      return () => window.clearTimeout(timeout);
+  }, [notification]);
+
+
   const { addToUserHistory, getHistoryOfuser } = useContext(AuthContext);
 
   const [meetingCode, setMeetingCode] = useState("");
@@ -160,6 +184,50 @@ export function HomeComponent() {
   return (
     <main className="cad-shell">
       <CadenceNetwork />
+
+      {notification && (
+          <div
+              role="alert"
+              style={{
+                  position: "fixed",
+                  bottom: "24px",
+                  right: "24px",
+                  zIndex: 1500,
+
+                  width: "min(380px, calc(100vw - 32px))",
+                  padding: "16px",
+                  borderRadius: "14px",
+                  background: "rgba(18, 21, 24, 0.97)",
+                  border: "1px solid rgba(245, 158, 11, 0.4)",
+                  color: "#e8ecf0",
+                  boxShadow: "0 12px 40px rgba(0,0,0,0.35)"
+              }}
+          >
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "12px" }}>
+                  <strong>{notification.title}</strong>
+                  <button
+                      type="button"
+                      aria-label="Dismiss notification"
+                      onClick={() => setNotification(null)}
+                      style={{
+                          background: "transparent",
+                          border: 0,
+                          color: "#9ca3af",
+                          cursor: "pointer",
+                          fontSize: "18px"
+                      }}
+                  >
+                      ×
+                  </button>
+              </div>
+
+              <p style={{ margin: "8px 0 0", color: "#b8c0c8", fontSize: "0.9rem" }}>
+                  {notification.message}
+              </p>
+          </div>
+      )}
+
+
       <header className="cad-shell-header">
         <Link to="/home" className="cad-brand" aria-label="Cadence dashboard">
           <CadenceMark />
@@ -176,14 +244,7 @@ export function HomeComponent() {
             Meeting history
           </button>
 
-          <button
-            type="button"
-            className="cad-nav-btn danger"
-            onClick={logout}
-          >
-            <LogOut size={16} />
-            <span>Log out</span>
-          </button>
+          <ProfileMenu />
         </nav>
       </header>
 

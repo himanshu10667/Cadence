@@ -1,211 +1,192 @@
-# MeetFlow
+# Cadence
 
 **Meet better. Work closer.**
 
-MeetFlow is a real-time video conferencing web application built with React, Node.js, WebRTC, Socket.IO and MongoDB. It allows users to create and join meeting rooms, communicate through audio and video, share their screens, and exchange messages in real time.
+Cadence is a real-time collaborative meeting platform built with React, Node.js, Express, Socket.IO, WebRTC, and MongoDB. It brings video meetings, screen sharing, real-time chat, participant admission, and a collaborative whiteboard into one application.
+
+**Live application:** https://cadence-meet.onrender.com
+
+---
 
 ## Features
 
-- **Authentication:** User registration and login with bcrypt password hashing.
-- **Video and audio calls:** Peer-to-peer communication using WebRTC.
-- **Group meetings:** Multiple participants connected through a mesh topology.
-- **Screen sharing:** Share your screen or application window.
-- **Real-time chat:** Exchange messages with other meeting participants.
-- **Participant identification:** Display names within meeting rooms.
-- **Meeting history:** Store and retrieve a user's meeting activity.
-- **Unread notifications:** Live unread message count in the chat interface.
-- **Responsive UI:** Custom landing page, authentication, dashboard and meeting room.
+### Video Meetings
+- Real-time audio and video communication using WebRTC.
+- Peer-to-peer connections between meeting participants.
+- Camera and microphone controls.
+- Screen sharing.
+- Meeting rooms accessible through unique meeting links.
+
+### Meeting Management
+- Host-controlled waiting room.
+- Participants request admission before joining a meeting.
+- Hosts can admit or reject waiting participants.
+- The host can end the meeting for everyone.
+- Participants are notified when someone leaves or the meeting ends.
+
+### Real-Time Collaboration
+- In-meeting chat with messages synchronized across participants.
+- Collaborative whiteboard powered by Excalidraw.
+- Shared whiteboard visibility and synchronized drawing updates.
+- Active whiteboard editor presence.
+- Previously shared room chat and whiteboard state are sent to newly admitted participants while the room remains active.
+
+### Authentication and User Accounts
+- User registration and login.
+- Password hashing using bcrypt.
+- Database-backed authentication tokens.
+- Session restoration across page reloads.
+- Automatic session expiry after 48 hours.
+- Logout and meeting history.
+
+### User Experience
+- Responsive interface.
+- Cadence branding and custom visual theme.
+- Landing page, authentication, dashboard, and meeting history views.
+
+---
 
 ## Tech Stack
 
 | Layer | Technologies |
 |---|---|
 | Frontend | React 19, Vite 7, React Router 7 |
-| UI | Material UI 7, Emotion, CSS Modules |
+| UI | Material UI, Emotion, CSS Modules |
+| Real-Time Communication | Socket.IO, WebRTC |
+| Collaborative Whiteboard | Excalidraw |
 | Backend | Node.js, Express 5 |
-| Real-time communication | Socket.IO 4, WebRTC |
 | Database | MongoDB Atlas, Mongoose 9 |
-| Authentication | bcrypt, Node.js crypto |
-| HTTP requests | Axios |
-| Development tools | ESLint, Nodemon |
+| Authentication | bcrypt, Node.js Crypto |
+| HTTP Client | Axios |
+| Icons | Lucide |
+| Deployment | Render |
+
+---
 
 ## Architecture
 
-MeetFlow follows a client-server architecture.
+Cadence uses a React frontend and an Express backend. Socket.IO handles real-time coordination, while WebRTC manages peer-to-peer audio and video communication.
 
-- **React frontend:** Handles UI, navigation, authentication state, meeting controls and media rendering.
-- **Express backend:** Provides REST API endpoints for authentication and meeting history.
-- **Socket.IO:** Handles room coordination, WebRTC signaling and real-time messaging.
-- **WebRTC:** Establishes peer-to-peer audio, video and screen-sharing connections.
-- **MongoDB Atlas:** Stores user accounts, session tokens and meeting history.
+### System Overview
 
-### Communication Flow
+- **Frontend:** React and Vite provide the user interface.
+- **REST API:** Express handles authentication, profiles, and meeting history.
+- **Database:** MongoDB Atlas stores user accounts, session tokens, and meeting history.
+- **Socket.IO:** Coordinates meeting rooms, participant admission, signaling, chat, and whiteboard synchronization.
+- **WebRTC:** Establishes peer-to-peer media connections between participants.
 
-~~~text
-                 MEETFLOW CLIENT
-                 (React + Vite)
-                       |
-            +----------+----------+
-            |                     |
-         REST API              Socket.IO
-            |                     |
-            v                     v
-      Express Server        Socket.IO Server
-            |                     |
-            v                     |
-       MongoDB Atlas              |
-                                  |
-                         Signaling information
-                         (SDP and ICE candidates)
-                                  |
-                      +-----------+-----------+
-                      |                       |
-                    Peer A                  Peer B
-                      <------ WebRTC -------->
-                       Direct media streams
-~~~
+### WebRTC Communication
 
-Socket.IO handles signaling and messaging. Actual audio and video streams are transmitted directly between peers using WebRTC.
+- `RTCPeerConnection` manages peer connections.
+- SDP is used to exchange session descriptions.
+- ICE candidates help establish network connectivity.
+- Google STUN is configured for connection discovery.
+- `getUserMedia()` accesses the camera and microphone.
+- `getDisplayMedia()` captures the screen for screen sharing.
 
-### WebRTC Connection Model
+Cadence currently uses a mesh topology. With N participants, the maximum number of peer connections is:
 
-MeetFlow currently uses a **mesh topology**, where each participant establishes a separate peer connection with every other participant.
+\[
+\frac{N(N-1)}{2}
+\]
 
-For `N` participants, the total number of peer connections is:
+This approach is suitable for smaller meetings but becomes resource-intensive as the number of participants increases.
 
-~~~text
-N × (N - 1) / 2
-~~~
+### Collaborative Whiteboard
 
-The application uses:
+The meeting whiteboard is powered by Excalidraw.
 
-- `RTCPeerConnection` for peer connections.
-- SDP offers and answers for session negotiation.
-- ICE candidates for discovering network paths.
-- Google's public STUN server for NAT traversal.
-- `getUserMedia()` for camera and microphone access.
-- `getDisplayMedia()` for screen capture.
+Whiteboard updates are synchronized through Socket.IO. The backend merges updates using element IDs, version numbers, and version nonces, while retaining deletion tombstones to help clients converge on the latest scene.
 
-A TURN server is not currently configured. Some restrictive network environments may therefore prevent direct peer-to-peer connections.
+---
 
 ## Project Structure
 
-~~~text
-MeetFlow/
-├── backend/
-│   └── src/
-│       ├── app.js
-│       ├── controllers/
-│       │   ├── user.controller.js
-│       │   └── socketManager.js
-│       ├── models/
-│       │   ├── user.model.js
-│       │   └── meeting.model.js
-│       └── routes/
-│           └── users.routes.js
-│
-├── frontend/
-│   ├── public/
-│   │   ├── background.jpg
-│   │   └── group.png
-│   └── src/
-│       ├── App.jsx
-│       ├── App.css
-│       ├── index.css
-│       ├── environment.js
-│       ├── contexts/
-│       │   └── AuthContext.jsx
-│       ├── pages/
-│       │   ├── landing.jsx
-│       │   ├── authentication.jsx
-│       │   ├── home.jsx
-│       │   ├── history.jsx
-│       │   └── VideoMeet.jsx
-│       ├── shared-theme/
-│       ├── styles/
-│       │   └── videoComponent.module.css
-│       └── utils/
-│           └── withAuth.jsx
-│
-├── .env
-├── .gitignore
-└── README.md
-~~~
+The repository is organized into two main applications:
 
+- `backend/` — Express server, REST API, database models, and Socket.IO room management.
+- `frontend/` — React application, pages, components, authentication context, and styles.
+
+Key backend files:
+
+- `backend/src/app.js` — Server initialization, database connection, API mounting, and static frontend serving.
+- `backend/src/controllers/user.controller.js` — Registration, login, profile, logout, and meeting history.
+- `backend/src/controllers/socketManager.js` — Meeting rooms, participant admission, WebRTC signaling, chat, and whiteboard synchronization.
+- `backend/src/models/user.model.js` — User and session data.
+- `backend/src/models/meeting.model.js` — Meeting history records.
+- `backend/src/routes/users.routes.js` — User API routes.
+
+Key frontend directories:
+
+- `frontend/src/components/` — Reusable UI and collaboration components.
+- `frontend/src/contexts/` — Authentication state management.
+- `frontend/src/pages/` — Landing, authentication, dashboard, meeting, and history pages.
+- `frontend/src/styles/` — Application and component styling.
+- `frontend/src/utils/` — Shared utilities and route protection.
+
+---
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 22 or a compatible modern release.
+Make sure you have:
+
+- Node.js 22 or a compatible modern version.
 - npm.
-- MongoDB Atlas account with a database deployment.
+- A MongoDB Atlas account and database cluster.
 - A modern browser with camera and microphone support.
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
-~~~bash
-git clone https://github.com/himanshu10667/MeetFlow.git
-cd MeetFlow
-~~~
+    git clone https://github.com/himanshu10667/Cadence.git
+    cd Cadence
 
-### 2. Configure environment variables
+### 2. Configure Environment Variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root directory:
 
-~~~env
-DB_USER=your_mongodb_username
-DB_PASSWORD=your_mongodb_password
-DB_CLUSTER=your_cluster_hostname
-DB_NAME=meetflow
-~~~
+    DB_USER=your_mongodb_username
+    DB_PASSWORD=your_mongodb_password
+    DB_CLUSTER=your_cluster_hostname
+    DB_NAME=meetflow
 
-Replace the placeholder values with your MongoDB Atlas credentials and cluster hostname.
+Replace the values with your MongoDB Atlas credentials.
 
-The cluster hostname has the following format:
+The cluster hostname may look like:
 
-~~~text
-cluster0.xxxxx.mongodb.net
-~~~
+    cluster0.xxxxx.mongodb.net
 
-Keep your `.env` file private. Never commit database credentials to GitHub.
+The application constructs the MongoDB connection URI using these variables.
 
-### 3. Install backend dependencies
+**Important:** Never commit your `.env` file or expose your database credentials.
 
-~~~bash
-npm install --prefix backend
-~~~
+### 3. Install Dependencies
 
-### 4. Install frontend dependencies
+Install backend dependencies:
 
-~~~bash
-npm install --prefix frontend
-~~~
+    npm install --prefix backend
 
-### 5. Start the backend
+Install frontend dependencies:
 
-From the project root:
+    npm install --prefix frontend
 
-~~~bash
-npm run dev --prefix backend
-~~~
+### 4. Start the Backend
 
-The backend runs on port `8080` by default.
+    npm run dev --prefix backend
 
-### 6. Start the frontend
+The backend starts on port `8080` by default.
+
+### 5. Start the Frontend
 
 Open another terminal in the project root:
 
-~~~bash
-npm run dev --prefix frontend
-~~~
+    npm run dev --prefix frontend
 
-Vite normally starts at:
+Vite starts the frontend, normally at:
 
-~~~text
-http://localhost:5173
-~~~
+    http://localhost:5173
 
-Open the URL printed by Vite in your browser.
+The development frontend connects to the backend on port `8080`.
 
 ### Local Network Testing
 
@@ -215,191 +196,237 @@ To test from another device, ensure both devices are on a reachable network and 
 
 Camera and microphone access generally require HTTPS or localhost. Use a secure development setup when testing from another device if your browser blocks media permissions.
 
-## API Reference
+Open the Vite URL in your browser and register an account to get started.
 
-The REST API is mounted at:
+---
+## REST API
 
-~~~text
-/api/v1/users
-~~~
+All user-related endpoints are served under:
 
-| Method | Endpoint | Purpose |
+    /api/v1/users
+
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/register` | Register a new user |
-| POST | `/login` | Authenticate an existing user |
-| POST | `/add_to_activity` | Add a meeting to user history |
-| GET | `/get_all_activity` | Retrieve meeting history |
+| POST | `/register` | Register a new user account. |
+| POST | `/login` | Authenticate a user and create a session. |
+| GET | `/profile` | Retrieve the authenticated user's profile. |
+| POST | `/logout` | Invalidate the current session. |
+| POST | `/add_to_activity` | Add a meeting to the user's history. |
+| GET | `/get_all_activity` | Retrieve the user's meeting history. |
 
-### Example Request Payloads
+### Authentication
 
-**Register**
+Cadence uses database-backed session tokens rather than JWT.
 
-~~~json
-{
-  "name": "Alex",
-  "username": "alex",
-  "password": "your-password"
-}
-~~~
+- Passwords are hashed using bcrypt before storage.
+- Successful registration and login generate a random session token.
+- Authenticated requests use the `Authorization: Bearer <token>` header where applicable.
+- Sessions expire after 48 hours.
+- The frontend stores the token in local storage and validates it through the profile endpoint when the application starts.
 
-**Login**
-
-~~~json
-{
-  "username": "alex",
-  "password": "your-password"
-}
-~~~
-
-**Add meeting to history**
-
-~~~json
-{
-  "token": "your-session-token",
-  "meeting_code": "meeting-room-id"
-}
-~~~
-
-**Retrieve meeting history**
-
-~~~text
-GET /api/v1/users/get_all_activity?token=your-session-token
-~~~
-
-## Socket.IO Events
-
-Socket.IO coordinates meeting rooms, WebRTC signaling and real-time chat.
-
-| Event | Direction | Purpose |
-|---|---|---|
-| `join-call` | Client → Server | Join a meeting room with a display name |
-| `user-joined` | Server → Client | Notify participants about room membership |
-| `user-left` | Server → Client | Notify participants when someone leaves |
-| `signal` | Client ↔ Server ↔ Client | Relay WebRTC SDP and ICE information |
-| `chat-message` | Client ↔ Server | Send and receive meeting messages |
-| `screen-share-stopped` | Client → Server → Room | Notify other participants when screen sharing stops |
-| `disconnect` | Client → Server | Handle socket disconnection and room cleanup |
-
-### Room Management
-
-The Socket.IO server maintains in-memory data structures for:
-
-- **Connections:** Tracks socket IDs belonging to each meeting room.
-- **Participant names:** Maps participant socket IDs to their display names.
-- **Messages:** Temporarily stores chat messages for participants joining an active room.
-
-When a participant leaves, the server notifies the remaining participants and updates room membership. When the room becomes empty, its in-memory data is cleaned up.
-
-Chat messages are not permanently stored in MongoDB.
-
-## Authentication
-
-MeetFlow uses bcrypt for password hashing and a custom database-backed session-token mechanism.
-
-### Registration Flow
-
-1. The client submits a name, username and password.
-2. The backend checks whether the username already exists.
-3. The password is hashed using bcrypt with 10 salt rounds.
-4. A random session token is generated using Node.js `crypto`.
-5. The user record is saved in MongoDB.
-
-### Login Flow
-
-1. The backend finds the user using their username.
-2. bcrypt compares the submitted password with the stored password hash.
-3. A new random token is generated after successful authentication.
-4. The token is saved in the user's database record and returned to the client.
-
-**Important:** Authentication is not JWT-based. MeetFlow uses random tokens stored in MongoDB and supplied with relevant API requests.
-
+---
 ## Database Models
+
+Cadence uses MongoDB with Mongoose schemas for user accounts and meeting history.
 
 ### User Collection
 
 | Field | Type | Description |
 |---|---|---|
-| `name` | String | User's display name |
-| `username` | String | Unique login identifier |
-| `password` | String | bcrypt password hash |
-| `token` | String | Session token |
+| `name` | String | User's display name. |
+| `username` | String | Unique username used for login. |
+| `password` | String | bcrypt password hash. |
+| `token` | String | Database-backed session token. |
+| `expiresAt` | Date | Session expiration timestamp. |
 
 ### Meeting Collection
 
 | Field | Type | Description |
 |---|---|---|
-| `user_id` | String | Username associated with the meeting |
-| `meetingCode` | String | Meeting room identifier |
-| `date` | Date | Meeting activity timestamp |
+| `user_id` | String | Username associated with the meeting. |
+| `meetingCode` | String | Required meeting room identifier. |
+| `date` | Date | Meeting activity timestamp; defaults to the current date and time. |
 
-## Production Build
+---
+
+## API Request Examples
+
+The following examples use the local development server.
+
+### Register
+
+**POST** `/api/v1/users/register`
+
+Request body:
+
+    {
+      "name": "Alex",
+      "username": "alex",
+      "password": "your-password"
+    }
+
+A successful registration returns a session token.
+
+### Login
+
+**POST** `/api/v1/users/login`
+
+Request body:
+
+    {
+      "username": "alex",
+      "password": "your-password"
+    }
+
+A successful login returns a new session token.
+
+### Get Profile
+
+**GET** `/api/v1/users/profile`
+
+Request header:
+
+    Authorization: Bearer <token>
+
+Returns the authenticated user's name and username.
+
+### Add Meeting to History
+
+**POST** `/api/v1/users/add_to_activity`
+
+Request body:
+
+    {
+      "token": "<token>",
+      "meeting_code": "meeting-room-id"
+    }
+
+### Get Meeting History
+
+**GET** `/api/v1/users/get_all_activity?token=<token>`
+
+Returns the authenticated user's meeting history.
+
+### Logout
+
+**POST** `/api/v1/users/logout`
+
+Request header:
+
+    Authorization: Bearer <token>
+
+Invalidates the current session.
+
+---
+
+## Socket.IO Events
+
+Socket.IO provides real-time communication between the backend and participants in a meeting room.
+
+### Client-to-Server Events
+
+| Event | Purpose |
+|---|---|
+| `join-call` | Request to join a meeting room. |
+| `admit-participant` | Allow a waiting participant to enter the meeting. |
+| `reject-participant` | Reject a waiting participant. |
+| `signal` | Exchange WebRTC signaling data between participants. |
+| `chat-message` | Send a chat message to the room. |
+| `screen-share-stopped` | Notify the room that screen sharing has stopped. |
+| `whiteboard-toggle` | Change whiteboard visibility. |
+| `whiteboard-update` | Send whiteboard scene updates. |
+| `whiteboard-editing` | Update active whiteboard editor presence. |
+
+### Server-to-Client Events
+
+| Event | Purpose |
+|---|---|
+| `waiting` | Notify a participant that they are waiting for admission. |
+| `join-request` | Notify the host about a participant requesting admission. |
+| `admitted` | Confirm that a participant has been admitted. |
+| `join-rejected` | Notify a participant that their request was rejected. |
+| `join-request-cancelled` | Notify the host that a waiting participant has left. |
+| `user-joined` | Notify participants when someone joins the meeting. |
+| `user-left` | Notify participants when someone leaves. |
+| `meeting-ended` | Notify participants that the host has ended the meeting. |
+| `signal` | Forward WebRTC signaling data to another participant. |
+| `chat-message` | Broadcast a room chat message. |
+| `screen-share-stopped` | Notify participants that screen sharing has stopped. |
+| `whiteboard-visibility` | Broadcast whiteboard visibility changes. |
+| `whiteboard-update` | Broadcast synchronized whiteboard updates. |
+| `whiteboard-editors` | Broadcast active whiteboard editor information. |
+| `whiteboard-state` | Send the current whiteboard state to an admitted participant. |
+
+The `disconnect` event is also handled by the server to clean up participant and room state when a socket disconnects.
+
+---
+## Production Build and Deployment
+
+Cadence can be deployed as a single Node.js web service on Render.
+
+### Build Locally
+
+Install dependencies if you have not already:
+
+    npm install --prefix backend
+    npm install --prefix frontend
 
 Build the frontend:
 
-~~~bash
-npm run build --prefix frontend
-~~~
+    npm run build --prefix frontend
 
-The production files are generated in:
-
-~~~text
-frontend/dist/
-~~~
-
-The backend is configured to serve these static files.
-
-In production, the frontend uses the current page origin as its backend URL. This allows the frontend, REST API and Socket.IO server to operate on the same domain.
+This generates the production frontend in `frontend/dist`.
 
 Start the backend:
 
-~~~bash
-npm start --prefix backend
-~~~
+    npm start --prefix backend
 
-## Deployment
+The Express server serves the built frontend and handles API and Socket.IO requests.
 
-MeetFlow is structured for deployment as a single Node.js web service, for example on Render, with MongoDB Atlas as its database.
+### Deploy on Render
 
-Suggested Render configuration:
+Create a Web Service connected to the Cadence GitHub repository and configure:
 
 | Setting | Value |
 |---|---|
 | Runtime | Node |
-| Root directory | Leave blank |
-| Build command | `npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend` |
-| Start command | `npm start --prefix backend` |
+| Root Directory | Leave blank |
+| Build Command | `npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend` |
+| Start Command | `npm start --prefix backend` |
 
-Configure the following environment variables in the hosting provider's dashboard:
+Add the following environment variables in the Render dashboard:
 
 - `DB_USER`
 - `DB_PASSWORD`
 - `DB_CLUSTER`
 - `DB_NAME`
 
-The hosting platform supplies the `PORT` environment variable.
+Render provides the `PORT` environment variable automatically.
 
-The deployment should be tested before adding a live application URL to this README.
+After deployment, the application is available at:
 
+https://cadence-meet.onrender.com
+
+---
 ## Current Limitations
 
-- **Mesh scalability:** Every participant maintains a connection to every other participant. This becomes resource-intensive as meeting size increases.
-- **No TURN server:** Direct peer-to-peer connectivity may fail on restrictive networks.
-- **Temporary chat storage:** Chat messages exist in server memory and are lost when the server restarts or the room is cleaned up.
-- **Session management:** Authentication uses custom database-backed tokens rather than a dedicated JWT or session-management framework.
+- **Mesh scalability:** Every participant establishes peer-to-peer connections with other participants. This increases bandwidth and processing requirements as meeting size grows.
+- **No TURN server:** The application currently uses a STUN server for connection discovery. Some restrictive networks may prevent direct peer-to-peer connections.
+- **In-memory meeting state:** Room information, chat messages, and whiteboard state are maintained in server memory and are not persisted across server restarts.
+- **Single-instance room management:** Meeting state is maintained in a local in-memory Map, which limits horizontal scaling across multiple backend instances.
+- **Session management:** A new login replaces the previous active session token for the same account.
 
 ## Future Improvements
 
-- Add TURN server support for improved connectivity across restrictive networks.
-- Introduce an SFU architecture for larger meetings.
-- Persist meeting chat and support chat history.
-- Improve session expiry and token invalidation.
-- Add automated tests and stronger request validation.
-- Improve production monitoring and performance optimization.
-
-## License
-
-ISC
+- Introduce a TURN server to improve connectivity across restrictive networks.
+- Explore an SFU-based architecture for larger meetings.
+- Persist chat messages and whiteboard sessions.
+- Improve session management to support multiple active devices.
+- Add automated tests for API endpoints and real-time meeting workflows.
+- Introduce application monitoring, logging, and performance metrics.
 
 ---
 
-**MeetFlow — Meet better. Work closer.**
+## License
+
+This project is licensed under the ISC License.

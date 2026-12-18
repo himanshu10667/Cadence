@@ -65,32 +65,88 @@ Cadence is a real-time collaborative meeting platform built with React, Node.js,
 
 ## Architecture
 
-Cadence uses a React frontend and an Express backend. Socket.IO handles real-time coordination, while WebRTC manages peer-to-peer audio and video communication.
+Cadence follows a client-server architecture for application features and uses peer-to-peer WebRTC connections for real-time media.
 
-### System Overview
+### System Architecture
 
-- **Frontend:** React and Vite provide the user interface.
-- **REST API:** Express handles authentication, profiles, and meeting history.
-- **Database:** MongoDB Atlas stores user accounts, session tokens, and meeting history.
-- **Socket.IO:** Coordinates meeting rooms, participant admission, signaling, chat, and whiteboard synchronization.
-- **WebRTC:** Establishes peer-to-peer media connections between participants.
+```mermaid
+flowchart TB
+    subgraph BROWSERS["Participant Browsers"]
+        subgraph BROWSER_A["Browser A"]
+            UI_A["React Frontend"]
+            RTC_A["WebRTC Peer"]
+        end
+
+        subgraph BROWSER_B["Browser B"]
+            UI_B["React Frontend"]
+            RTC_B["WebRTC Peer"]
+        end
+    end
+
+    subgraph BACKEND["Node.js Backend"]
+        API["Express REST API"]
+        SOCKET["Socket.IO Server"]
+        ROOMS["In-Memory Room Management"]
+    end
+
+    DB[("MongoDB Atlas")]
+
+    UI_A <-->|"HTTP requests / responses"| API
+    UI_B <-->|"HTTP requests / responses"| API
+    API <-->|"Accounts, sessions and meeting history"| DB
+
+    UI_A <-->|"Real-time events and signaling"| SOCKET
+    UI_B <-->|"Real-time events and signaling"| SOCKET
+    SOCKET <--> ROOMS
+
+    RTC_A <-->|"Direct audio, video and screen streams"| RTC_B
+```
+
+The main responsibilities are:
+
+- **React frontend:** Renders the application interface and manages client-side state.
+- **Express REST API:** Handles registration, login, profile requests, logout, and meeting history.
+- **MongoDB Atlas:** Stores user accounts, session tokens, and meeting history.
+- **Socket.IO:** Coordinates room activity, participant admission, WebRTC signaling, chat, and whiteboard synchronization.
+- **WebRTC:** Establishes direct peer-to-peer connections for audio, video, and screen sharing.
+
+WebRTC media streams travel directly between participants when a peer connection is established. They are not routed through the Express API or MongoDB. Socket.IO is used to exchange the signaling information needed to establish those connections.
 
 ### WebRTC Communication
 
-- `RTCPeerConnection` manages peer connections.
-- SDP is used to exchange session descriptions.
-- ICE candidates help establish network connectivity.
+Cadence uses WebRTC with a mesh topology for participant-to-participant media communication.
+
+- `RTCPeerConnection` manages each peer connection.
+- SDP (Session Description Protocol) describes the media session and connection capabilities.
+- ICE (Interactive Connectivity Establishment) candidates help peers discover viable network paths.
 - Google STUN is configured for connection discovery.
 - `getUserMedia()` accesses the camera and microphone.
 - `getDisplayMedia()` captures the screen for screen sharing.
+- Socket.IO carries signaling data between participants; WebRTC carries the media streams.
 
-Cadence currently uses a mesh topology. With N participants, the maximum number of peer connections is:
+With N participants, the maximum number of peer-to-peer connections in a full mesh is:
 
 \[
 \frac{N(N-1)}{2}
 \]
 
-This approach is suitable for smaller meetings but becomes resource-intensive as the number of participants increases.
+This approach is suitable for smaller meetings but becomes increasingly resource-intensive as the number of participants grows.
+
+### Meeting Room Management
+
+The backend manages active meeting rooms using an in-memory `Map`.
+
+Each room maintains information such as:
+
+- Host and admitted participants.
+- Participants waiting for admission.
+- Room chat messages.
+- Whiteboard visibility and synchronized elements.
+- Active whiteboard editors.
+
+The first participant creates the room and becomes its host. Subsequent participants wait until the host admits them. If the host leaves or ends the meeting, the room is ended for its participants.
+
+Room state is maintained in server memory rather than persisted in MongoDB.
 
 ### Collaborative Whiteboard
 
@@ -102,27 +158,100 @@ Whiteboard updates are synchronized through Socket.IO. The backend merges update
 
 ## Project Structure
 
-The repository is organized into two main applications:
+The repository contains two main applications: a React frontend and a Node.js backend.
 
-- `backend/` — Express server, REST API, database models, and Socket.IO room management.
-- `frontend/` — React application, pages, components, authentication context, and styles.
+```text
+Cadence/
+├── backend/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── src/
+│       ├── app.js
+│       ├── controllers/
+│       │   ├── socketManager.js
+│       │   └── user.controller.js
+│       ├── models/
+│       │   ├── meeting.model.js
+│       │   └── user.model.js
+│       └── routes/
+│           └── users.routes.js
+│
+├── frontend/
+│   ├── public/
+│   │   ├── brand/
+│   │   │   └── meetflow-logo-master.png
+│   │   ├── app-icon-192.png
+│   │   ├── app-icon-512.png
+│   │   ├── apple-touch-icon.png
+│   │   ├── background.jpg
+│   │   ├── cadence-favicon.svg
+│   │   ├── cadence-favicon-v2.svg
+│   │   ├── cadence-social-preview.png
+│   │   ├── favicon-32.png
+│   │   ├── favicon.ico
+│   │   └── group.png
+│   ├── src/
+│   │   ├── assets/
+│   │   │   ├── logo.png
+│   │   │   ├── main_logo.svg
+│   │   │   └── react.svg
+│   │   ├── components/
+│   │   │   ├── CadenceBrand.jsx
+│   │   │   ├── CadenceNetwork.jsx
+│   │   │   ├── HoverWords.jsx
+│   │   │   ├── ProfileMenu.jsx
+│   │   │   ├── WhiteboardPanel.jsx
+│   │   │   └── WhiteboardPanel.module.css
+│   │   ├── contexts/
+│   │   │   └── AuthContext.jsx
+│   │   ├── pages/
+│   │   │   ├── authentication.jsx
+│   │   │   ├── history.jsx
+│   │   │   ├── home.jsx
+│   │   │   ├── landing.jsx
+│   │   │   └── VideoMeet.jsx
+│   │   ├── shared-theme/
+│   │   │   ├── AppTheme.jsx
+│   │   │   └── ColorModeSelect.jsx
+│   │   ├── styles/
+│   │   │   ├── cadenceApp.css
+│   │   │   ├── cadenceTheme.css
+│   │   │   ├── landing.css
+│   │   │   └── videoComponent.module.css
+│   │   ├── utils/
+│   │   │   └── withAuth.jsx
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── environment.js
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── README.md
+│   ├── vercel.json
+│   └── vite.config.js
+│
+└── README.md
+```
 
-Key backend files:
+### Important Backend Files
 
-- `backend/src/app.js` — Server initialization, database connection, API mounting, and static frontend serving.
-- `backend/src/controllers/user.controller.js` — Registration, login, profile, logout, and meeting history.
-- `backend/src/controllers/socketManager.js` — Meeting rooms, participant admission, WebRTC signaling, chat, and whiteboard synchronization.
-- `backend/src/models/user.model.js` — User and session data.
-- `backend/src/models/meeting.model.js` — Meeting history records.
-- `backend/src/routes/users.routes.js` — User API routes.
+- `backend/src/app.js` — Initializes Express, connects to MongoDB, mounts API routes, and serves the production frontend.
+- `backend/src/controllers/user.controller.js` — Handles registration, login, profile, logout, and meeting history.
+- `backend/src/controllers/socketManager.js` — Manages meeting rooms, participant admission, WebRTC signaling, chat, and whiteboard synchronization.
+- `backend/src/models/` — Defines the MongoDB schemas for users and meeting history.
+- `backend/src/routes/users.routes.js` — Defines the user-related REST API endpoints.
 
-Key frontend directories:
+### Important Frontend Areas
 
-- `frontend/src/components/` — Reusable UI and collaboration components.
-- `frontend/src/contexts/` — Authentication state management.
+- `frontend/src/components/` — Reusable interface and collaboration components.
+- `frontend/src/contexts/AuthContext.jsx` — Manages authentication state.
 - `frontend/src/pages/` — Landing, authentication, dashboard, meeting, and history pages.
 - `frontend/src/styles/` — Application and component styling.
 - `frontend/src/utils/` — Shared utilities and route protection.
+- `frontend/src/environment.js` — Frontend backend connection configuration.
 
 ---
 ## Getting Started
@@ -225,6 +354,40 @@ Cadence uses database-backed session tokens rather than JWT.
 - The frontend stores the token in local storage and validates it through the profile endpoint when the application starts.
 
 ---
+### Authentication Flow
+
+The following flow illustrates registration, login, and session validation.
+
+```mermaid
+flowchart TD
+    A["User"] --> B{"Choose an action"}
+
+    B -->|"Register"| C["Submit name, username and password"]
+    C --> D["Validate registration details"]
+    D --> E["Hash password using bcrypt"]
+    E --> F["Create user account in MongoDB"]
+
+    B -->|"Login"| G["Submit username and password"]
+    G --> H["Find user by username"]
+    H --> I["Compare password using bcrypt"]
+    I --> J{"Credentials valid?"}
+    J -->|"No"| K["Return authentication error"]
+    J -->|"Yes"| L["Generate random session token"]
+
+    F --> L
+    L --> M["Store token and 48-hour expiry"]
+    M --> N["Return token to frontend"]
+    N --> O["Store token in local storage"]
+    O --> P["Send token to profile endpoint"]
+    P --> Q{"Token valid and unexpired?"}
+    Q -->|"No"| R["Return unauthorized response"]
+    Q -->|"Yes"| S["Restore authenticated session"]
+```
+
+Cadence uses random database-backed session tokens rather than JWTs. Passwords are hashed using bcrypt before storage. A successful login replaces the previous active token for that account. Authenticated requests are validated against the stored token and its expiry.
+
+---
+
 ## Database Models
 
 Cadence uses MongoDB with Mongoose schemas for user accounts and meeting history.
@@ -316,6 +479,50 @@ Request header:
     Authorization: Bearer <token>
 
 Invalidates the current session.
+
+---
+
+## Meeting Lifecycle
+
+Cadence uses a host-controlled admission process to manage meeting participation.
+
+```mermaid
+flowchart TD
+    A["Participant requests to join"] --> B{"Does the room exist?"}
+
+    B -->|"No"| C["Create meeting room"]
+    C --> D["First participant becomes host"]
+    D --> H["Meeting in progress"]
+
+    B -->|"Yes"| E["Add participant to waiting room"]
+    E --> F["Notify host of join request"]
+    F --> G{"Host decision"}
+
+    G -->|"Reject"| I["Notify participant of rejection"]
+    G -->|"Admit"| J["Add participant to admitted room"]
+    J --> H
+
+    H --> K["WebRTC audio, video and screen sharing"]
+    H --> L["Real-time chat"]
+    H --> M["Collaborative whiteboard"]
+
+    K --> N{"Has the host left or ended the meeting?"}
+    L --> N
+    M --> N
+
+    N -->|"No"| H
+    N -->|"Yes"| O["End meeting for all participants"]
+    O --> P["Disconnect participants and clean up room"]
+```
+
+### Meeting Room Behaviour
+
+- The first participant to create a room becomes its host.
+- New participants are placed in a waiting room until admitted.
+- Only the host can admit or reject waiting participants.
+- Admitted participants can exchange WebRTC signaling data and use the room's real-time collaboration features.
+- If the host leaves, the meeting ends for everyone.
+- Room state is maintained in server memory and is cleared when the meeting ends.
 
 ---
 
